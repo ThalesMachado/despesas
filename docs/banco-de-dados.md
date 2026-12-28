@@ -17,10 +17,19 @@ Referência usada em «Despesas 2027». Os endereços abaixo permitem conferir o
 
 ## Relações propostas
 
-Cada cenário contém seus próprios ciclos e movimentos. Cartões e categorias são cadastros compartilhados. Uma linha de despesa representa um único valor que compromete um ciclo, inclusive quando é uma parcela.
+Cada cenário contém seus próprios ciclos e movimentos. Cartões e categorias são cadastros compartilhados entre cenários da mesma conta. Uma linha de despesa representa um único valor que compromete um ciclo, inclusive quando é uma parcela.
 
 ```mermaid
 erDiagram
+    USUARIO ||--o{ CENARIO : possui
+    USUARIO ||--o{ CARTAO : possui
+    USUARIO ||--o{ CATEGORIA : possui
+    USUARIO ||--o{ OBJETIVO : possui
+    USUARIO {
+        bigint id PK
+        text email_normalizado UK
+        text senha_hash
+    }
     CENARIO ||--o{ CICLO : organiza
     CICLO ||--o{ ENTRADA : recebe
     CICLO ||--o{ TRANSFERENCIA : origem
@@ -41,6 +50,7 @@ erDiagram
 
     OBJETIVO {
         bigint id PK
+        bigint usuario_id FK
         text nome
         numeric valor_alvo
         date data_alvo "opcional"
@@ -57,7 +67,8 @@ erDiagram
     }
     CENARIO {
         bigint id PK
-        text nome UK
+        bigint usuario_id FK
+        text nome
         text tipo
     }
     CICLO {
@@ -82,7 +93,8 @@ erDiagram
     }
     CARTAO {
         bigint id PK
-        text nome UK
+        bigint usuario_id FK
+        text nome
         text grupo_relatorio
     }
     JANELA_CARTAO {
@@ -93,7 +105,8 @@ erDiagram
     }
     CATEGORIA {
         bigint id PK
-        text nome UK
+        bigint usuario_id FK
+        text nome
     }
     DESPESA {
         bigint id PK
@@ -128,8 +141,10 @@ erDiagram
 
 ## Regras para as migrações
 
+- **Titularidade.** Criar USUARIO antes dos cadastros. Em cenário, categoria e cartão, tornar o nome único por usuario_id. Objetivos também pertencem ao titular. Demais entidades herdam a conta pelo ciclo. Validar vínculos cruzados e consultas conforme a [política da API](autenticacao.md).
+
 - **Tipos.** Usar IDs gerados, datas sem horário e valores em reais com NUMERIC(14,2). Valores positivos, exceto a cota e o saldo inicial, que podem ser zero. Campos obrigatórios salvo as exceções abaixo.
-- **Cenários.** Um único cenário PRINCIPAL por enquanto, garantido por índice único parcial. Para SIMULACAO, copiar os ciclos envolvidos e seus movimentos, remapeando as referências internas. Nunca somar cenários. Comparar janeiro e fevereiro dentro do mesmo cenário.
+- **Cenários.** Um único cenário PRINCIPAL por usuário, garantido por índice único parcial. Para SIMULACAO, copiar os ciclos envolvidos e seus movimentos, remapeando as referências internas. Nunca somar cenários. Comparar janeiro e fevereiro dentro do mesmo cenário.
 - **Ciclos.** Competência é o primeiro dia do mês do salário, única por cenário. Exigir início anterior à virada. A janela de cada cartão inclui o início e exclui o fim. Validar ausência de sobreposição por cartão dentro do cenário e exigir uma única janela para cada nova compra no crédito. Persistir o ciclo encontrado. Não recalcular o histórico automaticamente ao editar o calendário.
 - **Despesas.** Origens BASE, NOVA e PARCELA. Meios CREDITO, PIX, DEBITO e OUTRO. Cartão obrigatório apenas no crédito e nulo nos demais meios. Usar chave estrangeira composta de (ciclo_id, cartao_id) para janela_cartao. A data pode faltar nas bases e parcelas históricas. Exigir data para compras novas e gastos semanais. Uma linha sem cartão reconhecido em B22 fica em revisão e continua no total de conferência da importação até ser classificada.
 - **Bases.** Registrar cada item por ciclo. Ao confirmar uma despesa prevista, atualizar a mesma linha. Preservar o cartão individual e agrupar Uniclass Black e Unique apenas no relatório. Totais de fatura e colunas de comparação nunca geram lançamentos.

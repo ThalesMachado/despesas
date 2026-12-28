@@ -1,6 +1,6 @@
 # Registros de decisões de arquitetura (ADRs)
 
-Ainda não há decisões registradas.
+- [0001 — Autenticação do frontend com JWT](0001-autenticacao-jwt.md) · Proposta
 
 Crie um ADR quando uma escolha técnica tiver consequências duradouras ou for difícil de reverter. Registre o motivo enquanto as alternativas ainda estiverem claras.
 

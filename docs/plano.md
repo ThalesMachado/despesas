@@ -18,6 +18,8 @@ Planejar cada mês pelo salário que vai pagar as contas, acompanhar o que ainda
 
 ## Próximos passos
 
+- [ ] Revisar o [ADR 0001](adr/0001-autenticacao-jwt.md) e testar a [matriz de rotas](autenticacao.md) com duas contas antes de expor dados financeiros.
+
 - [ ] Validar o [exemplo de planejamento e aportes](objetivos.md) e as regras de confirmação.
 - [ ] Reproduzir os saldos da planilha em meses sem aportes.
 - [ ] Testar o fluxo completo em dois meses, incluindo simulações e cancelamentos.

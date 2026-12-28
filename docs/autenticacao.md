@@ -1,0 +1,78 @@
+# Login e autorização da API
+
+Proposta para revisão no [ADR 0001](adr/0001-autenticacao-jwt.md). As rotas abaixo ainda não estão implementadas.
+
+## Contrato com o frontend
+
+```mermaid
+sequenceDiagram
+    participant F as Frontend
+    participant S as Spring Security
+    participant A as API
+    F->>S: POST /api/v1/auth/login com email e senha
+    S->>A: Encaminhar ao serviço de login
+    A->>S: Autenticar credenciais
+    S-->>A: Titular autenticado
+    A-->>F: 200 com access_token e expires_in
+    F->>S: GET /api/v1/ciclos com Bearer JWT
+    alt JWT válido e rota permitida
+        S->>A: Identidade autenticada
+        A-->>F: 200 com ciclos do titular
+    else Token ausente, inválido ou expirado
+        S-->>F: 401
+    end
+```
+
+1. Em HTTPS, enviar JSON com `email` e `senha` para o login, sem Bearer. Responder com `Cache-Control: no-store` e JSON contendo `access_token`, `token_type` igual a `Bearer` e `expires_in` em segundos (900 inicialmente). Erros de credenciais retornam 401 genérico. Limitar tentativas por conta e IP, com 429 quando excedido.
+2. Guardar o token apenas em memória e enviar `Authorization: Bearer <token>` nas chamadas à origem da API. Nunca colocar em URL, logs ou armazenamento persistente do navegador.
+3. Ao expirar ou receber 401 em chamada protegida, limpar token e dados financeiros em cache, preservar apenas a rota de retorno e solicitar login. Não repetir gravações automaticamente. Em 403, manter a sessão e informar acesso negado.
+4. Sair limpa o estado local. Sem refresh token ou endpoint de logout nesta proposta. Nenhuma dessas ações invalida uma cópia já emitida.
+
+## Middleware no Spring
+
+Adicionar os starters Spring Boot Security e OAuth2 Resource Server e a dependência de teste spring-security-test. Configurar uma SecurityFilterChain que cubra toda a aplicação.
+
+1. **Origem.** Preferir mesma origem. Se o frontend estiver separado, processar CORS antes da autenticação. Permitir apenas origens explícitas por ambiente, métodos mapeados e cabeçalhos Authorization e Content-Type. Responder ao preflight permitido sem JWT. CORS não concede acesso aos dados.
+2. **Login.** Usar AuthenticationManager com DaoAuthenticationProvider, UserDetailsService e PasswordEncoder adaptativo. Persistir apenas o hash da senha. Provisionar a conta inicial fora da API pública, sem senha padrão no repositório.
+3. **Emissão.** Assinar com JwtEncoder usando RS256 e chave privada externa ao código. Exigir emissor (iss), audiência da API (aud), identificador estável da conta (sub), emissão (iat) e expiração (exp). Não incluir informações financeiras. Separar chaves por ambiente.
+4. **Validação.** Usar oauth2ResourceServer com JWT, BearerTokenAuthenticationFilter e JwtDecoder. Fixar algoritmo e chave pública confiável. Configurar validadores para exigir as claims acima, conferir emissor, audiência, validade temporal e nbf quando presente. Rejeitar exp ausente ou atingida, com relógios sincronizados e tolerância configurada explicitamente. Extrair o titular do sub validado no SecurityContext.
+5. **Política HTTP.** Usar STATELESS, sem formLogin, HTTP Basic ou sessão de navegador. Desabilitar CSRF somente na API que aceita exclusivamente Bearer explícito e não usa credenciais automáticas. Reavaliar antes de introduzir cookies. Aplicar regras por método e caminho, terminando em anyRequest().denyAll(). Retornar JSON, sem redirecionar ao login.
+6. **Titularidade.** No serviço e no repositório, restringir pelo titular em toda leitura e gravação, inclusive somas, projeções e cópia de cenários. Nunca aceitar usuario_id do cliente. Recurso inexistente ou de terceiro retorna 404. Em operações com vários IDs, validar todos na mesma transação antes de gravar.
+
+## Matriz de rotas
+
+Prefixo comum `/api/v1`. Somente a primeira linha é pública. Cada expressão entre chaves com alternativas representa uma rota por recurso. Os identificadores são parâmetros de caminho.
+
+| Método | Caminho | Regra |
+|---|---|---|
+| POST | `/auth/login` | Público, com limite de tentativas |
+| GET | `/auth/me` | Própria conta, sem hash |
+| GET, POST | `/{cenarios,cartoes,categorias,objetivos}` | Listar ou criar para o titular |
+| GET, PATCH, DELETE | `/{cenarios,cartoes,categorias,objetivos}/{id}` | Próprio recurso, preservar cenário principal e cadastros em uso |
+| GET, POST | `/cenarios/{id}/ciclos` | Cenário próprio |
+| POST | `/cenarios/{id}/simulacoes` | Copiar apenas dados próprios |
+| GET, PATCH | `/ciclos/{id}` | Ciclo próprio |
+| GET | `/ciclos/{id}/{resumo,semanas,faturas}` | Agregados do ciclo próprio |
+| GET, POST | `/ciclos/{id}/{entradas,despesas,provisoes,parcelamentos,transferencias,aportes}` | Validar ciclo e cada referência |
+| GET, PATCH, DELETE | `/{entradas,despesas,provisoes,parcelamentos}/{id}` | Titular via ciclo ou primeiro ciclo, preservar histórico |
+| GET | `/transferencias/{id}` | Ambos os ciclos do titular no mesmo cenário |
+| GET, PUT | `/ciclos/{id}/janelas/{cartaoId}` | Ciclo e cartão do titular |
+| GET | `/objetivos/{id}/{projecao,aportes}` | Meta própria, incluindo cálculo mensal por prazo |
+| GET | `/aportes/{id}` | Ciclo e objetivo próprios |
+| POST | `/aportes/{id}/{confirmar,cancelar}` | Apenas planejados. Confirmar somente no cenário principal |
+
+Nenhum acesso público implícito a Swagger, Actuator, console H2 ou novas rotas. A interface pode ocultar ações, mas a API valida cada operação. Conflitos de estado em recurso próprio retornam 409.
+
+## Testes de aceitação propostos
+
+- Login correto emite token. Conta inexistente e senha errada produzem a mesma resposta. Nenhum segredo aparece nos logs.
+- Testar com token assinado de teste e relógio controlado antes e no instante de expiração. Rejeitar assinatura inválida, emissor ou audiência incorretos e ausência de exp com 401 e desafio Bearer nas rotas protegidas.
+- Com duas contas, verificar listagens, totais e acesso direto. Tentar vincular o ciclo de A ao objetivo de B deve retornar 404 sem alterar nenhum saldo.
+- Verificar 403 para rota sem autorização com token válido e 409 ao confirmar aporte já confirmado. Bloquear a confirmação em simulação.
+- Verificar preflight de origem permitida e recusa de origem desconhecida. Confirmar que o frontend não repete um POST após novo login.
+
+## Referências técnicas
+
+- [Spring Security 6.5 — validação de JWT](https://docs.spring.io/spring-security/reference/6.5/servlet/oauth2/resource-server/jwt.html)
+- [Autorização de requisições](https://docs.spring.io/spring-security/reference/6.5/servlet/authorization/authorize-http-requests.html), [CORS](https://docs.spring.io/spring-security/reference/6.5/servlet/integrations/cors.html) e [senhas](https://docs.spring.io/spring-security/reference/6.5/servlet/authentication/passwords/password-encoder.html)
+- [OWASP — segurança em APIs REST](https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html)
