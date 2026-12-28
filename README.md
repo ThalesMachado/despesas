@@ -29,3 +29,14 @@ mvn test
 ```
 
 The test uses an in-memory database and does not require PostgreSQL.
+
+## Documentation
+
+The architecture decisions describe the planned API. Flyway and the endpoints have not been implemented yet.
+
+- [Modelo de dados](docs/banco-de-dados.md)
+- [Plano do projeto](docs/plano.md)
+- [Decisões de arquitetura](docs/adr/README.md)
+- [Regras da planilha de 2027](docs/regras-planilha.md)
+- [Planejamento mensal e objetivos de investimento](docs/objetivos.md)
+- [Autenticação e rotas protegidas](docs/autenticacao.md)
