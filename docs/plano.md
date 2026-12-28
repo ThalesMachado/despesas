@@ -2,7 +2,7 @@
 
 ## Ponto de partida
 
-O backend usa Kotlin, Spring Boot e Spring Data JPA. A conexão com PostgreSQL está configurada e há um teste de inicialização com H2. Os [doze ADRs](adr/README.md) registram as decisões aceitas. A implementação das migrations e da API ainda não começou.
+O backend usa Kotlin, Spring Boot e Spring Data JPA. A etapa 0 está concluída. Flyway e Hibernate usam PostgreSQL 16 nos testes de integração com Testcontainers. Os [doze ADRs](adr/README.md) registram as decisões aceitas. As migrations de domínio e a API ainda não foram implementadas.
 
 ## Objetivo da primeira versão
 
@@ -19,24 +19,15 @@ Planejar cada mês pelo salário que vai pagar as contas, acompanhar o que ainda
 
 ## Ordem das migrações
 
-Após a revisão da PR de documentação, iniciar a implementação em `feat/database-migrations`. Seguir o [ADR 0003](adr/0003-migracoes.md) e o [modelo de dados](banco-de-dados.md). Criar índices e restrições junto às tabelas correspondentes.
+A branch `feat/database-migrations` parte do merge da PR #2. O [plano de implementação por etapas](migracoes.md) detalha os arquivos, as dependências e os testes. A primeira entrega reúne a preparação do ambiente e V1–V2.
 
-| Versão | Conteúdo |
-|---|---|
-| V1 | Usuário, credencial, preferências, histórico de login e registro técnico de idempotência |
-| V2 | Cenários, origem de simulação e unicidade do principal por conta |
-| V3 | Categorias |
-| V4 | Cartões e padrão de virada |
-| V5 | Ciclos e eventos de transição |
-| V6 | Janelas de cartão |
-| V7 | Recorrências |
-| V8 | Parcelamentos |
-| V9 | Provisões |
-| V10 | Entradas |
-| V11 | Despesas |
-| V12 | Transferências |
-| V13 | Objetivos |
-| V14 | Aportes |
+| Etapa | Versões | Resultado esperado |
+|---|---|---|
+| 0 | Preparação | Flyway e PostgreSQL descartável para testes |
+| 1 | V1–V2 | Conta, histórico, idempotência e cenários isolados |
+| 2 | V3–V6 | Categorias, cartões, ciclos e janelas |
+| 3 | V7–V12 | Recorrências, parcelas, provisões, entradas, despesas e transferências |
+| 4 | V13–V14 | Objetivos e aportes |
 
 ## Critérios de validação
 

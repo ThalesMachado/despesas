@@ -6,7 +6,8 @@ Backend base built with Kotlin, Spring Boot, and PostgreSQL.
 
 - Java 17
 - Maven 3.6.3 or later
-- PostgreSQL
+- PostgreSQL 16 for local development
+- Docker running for integration tests
 
 Create a PostgreSQL database named `despesas` and configure the connection using
 environment variables. The defaults are shown below; set `DB_PASSWORD` to the
@@ -19,20 +20,30 @@ export DB_PASSWORD='your-password'
 mvn spring-boot:run
 ```
 
-The application listens on port 8080 by default. Hibernate validates the schema
-on startup and does not create or modify database tables.
+The application listens on port 8080. Flyway runs versioned SQL from
+`src/main/resources/db/migration` before Hibernate validates the schema.
+Use an empty development database on first startup. Automatic baselining
+is disabled. PostgreSQL connections and Hibernate use UTC.
 
-Run the application context test with:
+## Integration tests
+
+Start Docker Desktop (or a compatible Docker engine) and run:
 
 ```sh
-mvn test
+mvn clean verify
 ```
 
-The test uses an in-memory database and does not require PostgreSQL.
+Testcontainers starts PostgreSQL 16 on a random port. Spring Boot supplies
+the connection through `@ServiceConnection`. No local database or DB_*
+variables are required for tests. The first run may download container images.
+
+The script in `src/test/resources/flyway-smoke` runs only in a separate
+test schema. Until the first application migration lands, Flyway's warning
+about no migrations in the default location is expected.
 
 ## Documentation
 
-The architecture decisions describe the planned API. Flyway and the endpoints have not been implemented yet.
+The architecture decisions describe the planned API. Flyway is configured. Domain migrations and API endpoints are still pending.
 
 - [Modelo de dados](docs/banco-de-dados.md)
 - [Plano do projeto](docs/plano.md)
