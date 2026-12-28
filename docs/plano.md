@@ -2,7 +2,7 @@
 
 ## Ponto de partida
 
-O backend usa Kotlin, Spring Boot e Spring Data JPA. A conexão com PostgreSQL está configurada e há um teste de inicialização com H2. Os [onze ADRs](adr/README.md) registram as decisões aceitas. A implementação das migrations e da API ainda não começou.
+O backend usa Kotlin, Spring Boot e Spring Data JPA. A conexão com PostgreSQL está configurada e há um teste de inicialização com H2. Os [doze ADRs](adr/README.md) registram as decisões aceitas. A implementação das migrations e da API ainda não começou.
 
 ## Objetivo da primeira versão
 
@@ -23,7 +23,7 @@ Após a revisão da PR de documentação, iniciar a implementação em `feat/dat
 
 | Versão | Conteúdo |
 |---|---|
-| V1 | Usuário, credencial, preferências e registro técnico de idempotência |
+| V1 | Usuário, credencial, preferências, histórico de login e registro técnico de idempotência |
 | V2 | Cenários, origem de simulação e unicidade do principal por conta |
 | V3 | Categorias |
 | V4 | Cartões e padrão de virada |

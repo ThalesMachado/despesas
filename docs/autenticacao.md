@@ -13,6 +13,7 @@ sequenceDiagram
     S->>A: Encaminhar ao serviço de login
     A->>S: Autenticar credenciais
     S-->>A: Titular autenticado
+    A->>A: Registrar login e atualizar último acesso
     A-->>F: 200 com access_token e expires_in
     F->>S: GET /api/v1/ciclos com Bearer JWT
     alt JWT válido e rota permitida
@@ -48,6 +49,7 @@ Exemplo de consulta autenticada do resumo mensal — `GET /api/v1/ciclos/2027-01
 | Método | Caminho | Regra |
 |---|---|---|
 | POST | `/auth/login` | Público, com limite de tentativas |
+| GET | `/me/logins` | Histórico paginado do titular autenticado |
 | GET, PATCH | `/me` | Perfil próprio. Editar nome, sobrenome, nome_exibicao, slug e avatar_url |
 | GET, PATCH | `/me/preferencias` | Preferências da conta autenticada |
 | PATCH | `/me/senha` | Exigir senha atual e nova senha |
@@ -71,6 +73,12 @@ Exemplo de consulta autenticada do resumo mensal — `GET /api/v1/ciclos/2027-01
 | POST | `/{entradas,despesas}/{publicId}/realizar` | Apenas previsões próprias em ciclo aberto do principal |
 | POST | `/{entradas,despesas,provisoes,parcelamentos,transferencias}/{publicId}/cancelar` | Preservar histórico e validar todos os ciclos afetados |
 
+### Histórico de login
+
+O frontend pode acrescentar `fusoHorario` ao JSON de login com o resultado de `Intl.DateTimeFormat().resolvedOptions().timeZone`. O servidor determina IP e dispositivo conforme o [ADR 0012](adr/0012-historico-login.md). A preferência da conta não muda durante o login.
+
+`GET /api/v1/me/logins?page=0&size=20` retorna os acessos mais recentes primeiro, com `Cache-Control: no-store`. Filtrar pelo titular antes de paginar. Cada item contém `loginEm`, `dispositivo`, `ip`, `fusoHorario` e `origemFuso`. A interface pode exibir a hora local do acesso usando o fuso gravado no evento.
+
 ### Perfil e credencial
 
 Resolver a conta ativa pelo UUID do sub, sem receber ID do cliente. GET /me retorna o UUID público e os campos de perfil. Não serializar a entidade de credencial. Validar os campos permitidos de cada PATCH e preservar valores omitidos. Rejeitar campos alheios ao contrato ou preferências inválidas com 400. Slug já utilizado retorna 409. Ver [regras da conta](adr/0010-conta.md) e [preferências](adr/0011-localizacao.md).
@@ -89,6 +97,7 @@ Nenhum acesso público implícito a Swagger, Actuator, console H2 ou novas rotas
 
 ## Testes de aceitação
 
+- Testar IPv4 e IPv6, proxy confiável, cabeçalho de origem forjado, ausência de User-Agent e fuso inválido. Verificar isolamento entre contas, rollback e ausência de eventos para login recusado ou reutilização de JWT.
 - Login correto emite token. Conta inexistente e senha errada produzem a mesma resposta. Nenhum segredo aparece nos logs.
 - Testar com token assinado de teste e relógio controlado antes e no instante de expiração. Rejeitar assinatura inválida, emissor ou audiência incorretos e ausência de exp com 401 e desafio Bearer nas rotas protegidas.
 - Com duas contas, verificar listagens, totais e acesso direto. Tentar vincular o ciclo de A ao objetivo de B deve retornar 404 sem alterar nenhum saldo.

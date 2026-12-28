@@ -34,6 +34,16 @@ erDiagram
     USUARIO ||--o{ CARTAO : possui
     USUARIO ||--o{ CATEGORIA : possui
     USUARIO ||--o{ OBJETIVO : possui
+    USUARIO ||--o{ HISTORICO_LOGIN : acessa
+    HISTORICO_LOGIN {
+        bigint id PK
+        bigint usuario_id FK
+        varchar(160) dispositivo
+        inet ip
+        timestamptz login_em
+        varchar(100) fuso_horario
+        varchar(16) origem_fuso
+    }
     USUARIO ||--|| CREDENCIAL : autentica
     USUARIO ||--|| PREFERENCIA_USUARIO : configura
     USUARIO {
@@ -258,6 +268,10 @@ erDiagram
 Na V1, criar USUARIO antes das duas tabelas dependentes. As três são mutáveis e recebem os campos comuns de auditoria e versão. A primeira definição da senha inicializa senha_alterada_em. Os campos de verificação e último login começam nulos. Apenas USUARIO possui identificador público entre as três.
 
 O [ADR 0010](adr/0010-conta.md) define o provisionamento e os campos do perfil. Aplicar as regras de [tempo](adr/0009-tempo.md) e os [padrões de localização](adr/0011-localizacao.md) sem alterar os valores históricos.
+
+### Histórico de acessos
+
+Criar HISTORICO_LOGIN na V1 após USUARIO. Cada evento pertence a uma conta e tem todos os campos obrigatórios. Restringir origem_fuso a DISPOSITIVO ou CONTA e exigir IP de host. Indexar (usuario_id, login_em DESC, id DESC) para paginação estável. Usar login_em como instante do evento, sem version ou updated_at. A leitura não expõe as chaves internas. Seguir o [ADR 0012](adr/0012-historico-login.md).
 
 ## Regras para as migrações
 
