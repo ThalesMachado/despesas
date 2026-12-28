@@ -48,7 +48,9 @@ Exemplo de consulta autenticada do resumo mensal — `GET /api/v1/ciclos/2027-01
 | Método | Caminho | Regra |
 |---|---|---|
 | POST | `/auth/login` | Público, com limite de tentativas |
-| GET | `/auth/me` | Própria conta, sem hash |
+| GET, PATCH | `/me` | Perfil próprio. Editar nome, sobrenome, nome_exibicao, slug e avatar_url |
+| GET, PATCH | `/me/preferencias` | Preferências da conta autenticada |
+| PATCH | `/me/senha` | Exigir senha atual e nova senha |
 | GET | `/cenarios` | Listar cenários próprios |
 | GET, POST | `/{cartoes,categorias,objetivos}` | Listar ou criar para o titular |
 | GET, PATCH | `/{cenarios,cartoes,categorias,objetivos}/{publicId}` | Próprio recurso, preservar cenário principal e cadastros em uso |
@@ -69,12 +71,18 @@ Exemplo de consulta autenticada do resumo mensal — `GET /api/v1/ciclos/2027-01
 | POST | `/{entradas,despesas}/{publicId}/realizar` | Apenas previsões próprias em ciclo aberto do principal |
 | POST | `/{entradas,despesas,provisoes,parcelamentos,transferencias}/{publicId}/cancelar` | Preservar histórico e validar todos os ciclos afetados |
 
+### Perfil e credencial
+
+Resolver a conta ativa pelo UUID do sub, sem receber ID do cliente. GET /me retorna o UUID público e os campos de perfil. Não serializar a entidade de credencial. Validar os campos permitidos de cada PATCH e preservar valores omitidos. Rejeitar campos alheios ao contrato ou preferências inválidas com 400. Slug já utilizado retorna 409. Ver [regras da conta](adr/0010-conta.md) e [preferências](adr/0011-localizacao.md).
+
+Na troca de senha, verificar a senha atual e atualizar hash e senha_alterada_em atomicamente. Retornar 204 sem corpo. Não registrar senhas no log nem no mecanismo de idempotência. Na primeira versão, trocar a senha não revoga JWTs já emitidos de contas ativas. A interface descarta o token local e solicita login novamente.
+
 ### Regras dos comandos
 
 - `GET /api/v1/ciclos?de=2027-01&ate=2027-12` filtra o intervalo inclusivo. Criar o ciclo com competência imutável e gerar previsões das regras ativas. Ao transferir, informar `competenciaDestino` no mesmo formato e cenário.
 - Criar cenários simulados exclusivamente por POST de simulação com `de` e `ate`. O cenário principal nasce com a conta. Alterações em um cenário não mudam o tipo ou a origem.
 - Na consulta de projeção e aportes por objetivo, aceitar `?cenarioPublicId={uuid}`. Omitir para o principal. Validar titularidade e limitar o resultado à janela da simulação quando selecionada.
-- Exigir `Idempotency-Key` nos POST de domínio. Repetir a mesma operação com a mesma chave e conteúdo devolve o resultado anterior após verificar titularidade. Mudança de conteúdo com a mesma chave retorna 409. Uma nova tentativa de confirmação com outra chave respeita o estado atual. Em edição concorrente, rejeitar versão desatualizada com 409.
+- Exigir `Idempotency-Key` nos POST de domínio financeiro, excluindo login. Repetir a mesma operação com a mesma chave e conteúdo devolve o resultado anterior após verificar titularidade. Mudança de conteúdo com a mesma chave retorna 409. Uma nova tentativa de confirmação com outra chave respeita o estado atual. Em edição concorrente, rejeitar versão desatualizada com 409.
 - Não expor DELETE financeiro. Permitir apenas ajustes de previsões editáveis. Não alterar recursos de ciclo fechado por rotas indiretas.
 
 Nenhum acesso público implícito a Swagger, Actuator, console H2 ou novas rotas. A interface pode ocultar ações, mas a API valida cada operação. Conflitos de estado em recurso próprio retornam 409.

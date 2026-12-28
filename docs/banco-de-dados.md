@@ -34,12 +34,35 @@ erDiagram
     USUARIO ||--o{ CARTAO : possui
     USUARIO ||--o{ CATEGORIA : possui
     USUARIO ||--o{ OBJETIVO : possui
+    USUARIO ||--|| CREDENCIAL : autentica
+    USUARIO ||--|| PREFERENCIA_USUARIO : configura
     USUARIO {
         bigint id PK
         uuid public_id UK
-        text email_normalizado UK
+        varchar(100) nome
+        varchar(150) sobrenome "opcional"
+        varchar(100) nome_exibicao "opcional"
+        varchar(50) slug UK "opcional"
+        text avatar_url "opcional"
+        varchar(30) status
+    }
+    CREDENCIAL {
+        bigint usuario_id PK, FK
+        varchar(254) email
+        varchar(254) email_normalizado UK
         text senha_hash
-        text fuso_horario
+        timestamptz email_verificado_em "opcional"
+        timestamptz ultimo_login_em "opcional"
+        timestamptz senha_alterada_em
+    }
+    PREFERENCIA_USUARIO {
+        bigint usuario_id PK, FK
+        varchar(100) fuso_horario
+        varchar(10) idioma
+        char(3) moeda
+        varchar(20) tema
+        smallint dia_inicio_semana
+        boolean ocultar_valores
     }
     CENARIO o|--o{ CENARIO : origina
     CENARIO ||--o{ RECORRENCIA : define
@@ -229,6 +252,12 @@ erDiagram
         bigint usuario_id FK
     }
 ```
+
+## Conta e preferências
+
+Na V1, criar USUARIO antes das duas tabelas dependentes. As três são mutáveis e recebem os campos comuns de auditoria e versão. A primeira definição da senha inicializa senha_alterada_em. Os campos de verificação e último login começam nulos. Apenas USUARIO possui identificador público entre as três.
+
+O [ADR 0010](adr/0010-conta.md) define o provisionamento e os campos do perfil. Aplicar as regras de [tempo](adr/0009-tempo.md) e os [padrões de localização](adr/0011-localizacao.md) sem alterar os valores históricos.
 
 ## Regras para as migrações
 

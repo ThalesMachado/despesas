@@ -10,6 +10,9 @@ Decisões aceitas para implementação. O código ainda será desenvolvido.
 - [0006 — Fechamento e histórico mensal](0006-fechamento.md)
 - [0007 — Simulações com base congelada](0007-simulacoes.md)
 - [0008 — Integridade e isolamento por titular](0008-isolamento.md)
+- [0009 — UTC, fuso da conta e datas financeiras](0009-tempo.md)
+- [0010 — Identidade, credencial e preferências](0010-conta.md)
+- [0011 — Idioma, moeda e preferências de apresentação](0011-localizacao.md)
 
 Crie um ADR quando uma escolha técnica tiver consequências duradouras ou for difícil de reverter. Registre o motivo enquanto as alternativas ainda estiverem claras.
 

@@ -18,7 +18,7 @@ Manter as chaves bigint e as relações atuais no PostgreSQL. Gerar UUIDv4 com g
 
 | Recurso | Referência externa |
 |---|---|
-| Conta | JWT sub = usuario.public_id. GET /api/v1/auth/me identifica a conta atual. Não criar uma rota de consulta de usuários. |
+| Conta | JWT sub = usuario.public_id. GET /api/v1/me identifica a conta atual. O slug de perfil é opcional e mutável. Não criar uma rota de consulta de usuários. |
 | Cenário, cartão, categoria, objetivo | public_id, inclusive quando o nome mudar |
 | Recorrência, entrada, despesa, parcelamento, transferência, provisão, aporte | public_id do recurso solicitado |
 | Ciclo | Competência YYYY-MM dentro do cenário |

@@ -12,7 +12,7 @@ Validar apenas no serviço deixa gravações diretas sem proteção. Usar soment
 
 ## Decisão
 
-Resolver o titular a partir do JWT e filtrar toda operação. Reforçar no banco com chaves compostas de titular e cenário conforme o [modelo](../banco-de-dados.md). Criar conta e cenário principal na mesma transação. O índice parcial impede um segundo principal. Bloquear remoção ou troca do principal.
+Resolver o titular a partir do JWT e filtrar toda operação. Reforçar no banco com chaves compostas de titular e cenário conforme o [modelo](../banco-de-dados.md). Criar usuário, credencial, preferências e cenário principal na mesma transação. O índice parcial impede um segundo principal. Bloquear remoção ou troca do principal.
 
 ## Consequências
 

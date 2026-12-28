@@ -2,7 +2,7 @@
 
 ## Ponto de partida
 
-O backend usa Kotlin, Spring Boot e Spring Data JPA. A conexão com PostgreSQL está configurada e há um teste de inicialização com H2. Os [oito ADRs](adr/README.md) registram as decisões aceitas. A implementação das migrations e da API ainda não começou.
+O backend usa Kotlin, Spring Boot e Spring Data JPA. A conexão com PostgreSQL está configurada e há um teste de inicialização com H2. Os [onze ADRs](adr/README.md) registram as decisões aceitas. A implementação das migrations e da API ainda não começou.
 
 ## Objetivo da primeira versão
 
@@ -23,7 +23,7 @@ Após a revisão da PR de documentação, iniciar a implementação em `feat/dat
 
 | Versão | Conteúdo |
 |---|---|
-| V1 | Usuários e registro técnico de idempotência |
+| V1 | Usuário, credencial, preferências e registro técnico de idempotência |
 | V2 | Cenários, origem de simulação e unicidade do principal por conta |
 | V3 | Categorias |
 | V4 | Cartões e padrão de virada |
@@ -39,6 +39,9 @@ Após a revisão da PR de documentação, iniciar a implementação em `feat/dat
 | V14 | Aportes |
 
 ## Critérios de validação
+
+- [ ] Provisionar as três tabelas de conta e o cenário principal atomicamente após V2. Testar conflitos, edição do perfil, troca de senha e padrões de preferências.
+- [ ] Verificar a mudança de mês com fusos diferentes e confirmar que as datas financeiras gravadas permanecem iguais.
 
 - [ ] Executar a sequência inteira e inicializar novamente sem alterações no PostgreSQL real via Testcontainers.
 - [ ] Testar integração de duas contas, dois cenários e a mesma competência `2027-01`. Rejeitar vínculos inválidos no serviço e no banco.

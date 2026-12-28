@@ -16,7 +16,7 @@ O primeiro uso é pessoal. Um frontend web precisa consultar e alterar dados fin
 
 Começar com login local por e-mail e senha, uma conta provisionada de forma privada e JWT de acesso por 15 minutos. Prazo configurável e absoluto. A atividade não prolonga a validade. Pedir novo login ao expirar. Sem renovação automática, cadastro público ou papéis administrativos na primeira versão.
 
-Usar Spring Security para autenticar a senha, emitir o token com JwtEncoder e validar chamadas com OAuth2 Resource Server. Aplicar a [política de rotas e titularidade](../autenticacao.md) também a consultas agregadas.
+Usar Spring Security para autenticar a senha, emitir o token com JwtEncoder e validar chamadas com OAuth2 Resource Server. Consultar a credencial pelo e-mail normalizado e verificar o status da conta conforme o [ADR 0010](0010-conta.md). Aplicar a [política de rotas e titularidade](../autenticacao.md) também a consultas agregadas.
 
 ## Consequências
 
