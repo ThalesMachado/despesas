@@ -76,7 +76,11 @@ V7–V12 implementam as restrições de banco. A coluna gerada natureza_recorren
 | V13__objetivos.sql | objetivo → usuario | Nome preenchido, alvo positivo, saldo inicial não negativo e data alvo opcional |
 | V14__aportes.sql | aporte → ciclo e objetivo do mesmo titular | Valor positivo e confirmado_em preenchido somente no estado CONFIRMADO |
 
-**Aceite funcional posterior.** Reproduzir o [exemplo em dois meses](objetivos.md). Testar dois aportes concorrentes sobre a mesma sobra e impedir que a simulação altere o acumulado real.
+V13 e V14 vinculam cada aporte ao ciclo e ao objetivo do mesmo titular. A trigger de gravação bloqueia o ciclo durante a transação e confere se a confirmação ocorre no principal aberto. Não permite editar aportes encerrados, trocar vínculos ou excluir o histórico. Para redirecionar um aporte planejado, cancelar e criar outro.
+
+Os testes de banco reproduzem o [exemplo em dois meses](objetivos.md) com sobras informadas e consultas de conferência. Também verificam a atualização de V12 para V14 com um ciclo preexistente.
+
+**Aceite funcional posterior.** O serviço deverá bloquear o ciclo antes de consultar a sobra, recalcular a disponibilidade e gravar na mesma transação. Testar duas reservas concorrentes, idempotência da confirmação e projeções por prazo na API. O bloqueio da trigger sozinho não calcula a disponibilidade.
 
 ## Verificação de cada entrega
 

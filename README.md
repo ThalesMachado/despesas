@@ -40,12 +40,12 @@ the connection through `@ServiceConnection`. No local database or DB_*
 variables are required for tests. The first run may download container images.
 
 The script in `src/test/resources/flyway-smoke` runs only in a separate
-test schema. Integration tests also exercise V1 to V2 upgrades, rollback,
+test schema. Integration tests also exercise upgrades through V14, rollback,
 account constraints and cross-account scenario references.
 
 ## Documentation
 
-The architecture decisions describe the planned API. Flyway is configured. V1–V12 cover accounts, scenarios, monthly planning and financial movements. API endpoints are still pending.
+The architecture decisions describe the planned API. Flyway is configured. V1–V14 cover accounts, scenarios, monthly planning, financial movements, goals and contributions. API endpoints are still pending.
 
 - [Modelo de dados](docs/banco-de-dados.md)
 - [Plano do projeto](docs/plano.md)

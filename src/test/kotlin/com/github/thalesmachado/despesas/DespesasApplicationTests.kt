@@ -74,4 +74,48 @@ class DespesasApplicationTests @Autowired constructor(
         assertThat(migrar("12")).isZero()
         assertThat(jdbc.queryForObject("SELECT count(*) FROM upgrade_orcamento.entrada", Int::class.java)).isEqualTo(1)
     }
+
+    @Test
+    fun `upgrade de V12 para V14 permite investir usando um ciclo existente`() {
+        fun migrar(versao: String) = Flyway.configure().dataSource(dataSource)
+            .schemas("upgrade_metas").target(versao).load().migrate().migrationsExecuted
+
+        assertThat(migrar("12")).isEqualTo(12)
+        jdbc.update("INSERT INTO upgrade_metas.usuario (nome) VALUES ('Teste')")
+        jdbc.update(
+            """
+            INSERT INTO upgrade_metas.cenario (usuario_id, nome, tipo)
+            SELECT id, 'A', 'PRINCIPAL' FROM upgrade_metas.usuario
+            """.trimIndent(),
+        )
+        jdbc.update(
+            """
+            INSERT INTO upgrade_metas.ciclo (usuario_id, cenario_id, competencia, inicio, virada, estado)
+            SELECT usuario_id, id, '2027-01-01', '2026-12-28', '2027-01-28', 'ABERTO'
+            FROM upgrade_metas.cenario
+            """.trimIndent(),
+        )
+        assertThat(migrar("14")).isEqualTo(2)
+        jdbc.update(
+            """
+            INSERT INTO upgrade_metas.objetivo (usuario_id, nome, valor_alvo)
+            SELECT id, 'Viagem', 5000 FROM upgrade_metas.usuario
+            """.trimIndent(),
+        )
+        assertThat(jdbc.update(
+            """
+            INSERT INTO upgrade_metas.aporte (usuario_id, ciclo_id, objetivo_id, valor, estado, confirmado_em)
+            SELECT c.usuario_id, c.id, o.id, 600, 'CONFIRMADO', '2027-01-10'
+            FROM upgrade_metas.ciclo c JOIN upgrade_metas.objetivo o ON o.usuario_id = c.usuario_id
+            """.trimIndent(),
+        )).isEqualTo(1)
+        assertThat(migrar("14")).isZero()
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM upgrade_metas.aporte", Int::class.java)).isEqualTo(1)
+        assertThat(jdbc.queryForObject(
+            """
+            SELECT count(*) FROM information_schema.tables
+            WHERE table_schema = 'upgrade_metas' AND table_name <> 'flyway_schema_history'
+            """.trimIndent(), Int::class.java,
+        )).isEqualTo(19)
+    }
 }
