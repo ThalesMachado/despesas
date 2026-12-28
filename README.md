@@ -47,6 +47,7 @@ account constraints and cross-account scenario references.
 
 The architecture decisions describe the planned API. Flyway is configured. V1–V14 cover accounts, scenarios, monthly planning, financial movements, goals and contributions. API endpoints are still pending.
 
+- [Contrato OpenAPI 3.1](docs/openapi.yaml)
 - [Modelo de dados](docs/banco-de-dados.md)
 - [Plano do projeto](docs/plano.md)
 - [Decisões de arquitetura](docs/adr/README.md)

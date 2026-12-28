@@ -33,12 +33,18 @@ sequenceDiagram
 
 Adicionar os starters Spring Boot Security e OAuth2 Resource Server e a dependência de teste spring-security-test. Configurar uma SecurityFilterChain que cubra toda a aplicação.
 
-1. **Origem.** Preferir mesma origem. Se o frontend estiver separado, processar CORS antes da autenticação. Permitir apenas origens explícitas por ambiente, métodos mapeados e cabeçalhos Authorization e Content-Type. Responder ao preflight permitido sem JWT. CORS não concede acesso aos dados.
+1. **Origem.** Preferir mesma origem. Se o frontend estiver separado, processar CORS antes da autenticação. Permitir apenas origens explícitas por ambiente, métodos mapeados e cabeçalhos Authorization, Content-Type e Idempotency-Key. Responder ao preflight permitido sem JWT. CORS não concede acesso aos dados.
 2. **Login.** Usar AuthenticationManager com DaoAuthenticationProvider, UserDetailsService e PasswordEncoder adaptativo. Persistir apenas o hash da senha. Provisionar a conta inicial fora da API pública, sem senha padrão no repositório.
 3. **Emissão.** Assinar com JwtEncoder usando RS256 e chave privada externa ao código. Exigir emissor (iss), audiência da API (aud), UUID público da conta (sub), emissão (iat) e expiração (exp). Não incluir informações financeiras. Separar chaves por ambiente.
 4. **Validação.** Usar oauth2ResourceServer com JWT, BearerTokenAuthenticationFilter e JwtDecoder. Fixar algoritmo e chave pública confiável. Configurar validadores para exigir as claims acima, conferir emissor, audiência, validade temporal e nbf quando presente. Rejeitar exp ausente ou atingida, com relógios sincronizados e tolerância configurada explicitamente. Extrair o titular do sub validado no SecurityContext.
 5. **Política HTTP.** Usar STATELESS, sem formLogin, HTTP Basic ou sessão de navegador. Desabilitar CSRF somente na API que aceita exclusivamente Bearer explícito e não usa credenciais automáticas. Reavaliar antes de introduzir cookies. Aplicar regras por método e caminho, terminando em anyRequest().denyAll(). Retornar JSON, sem redirecionar ao login.
 6. **Titularidade.** No serviço e no repositório, restringir pelo titular em toda leitura e gravação, inclusive somas, projeções e cópia de cenários. Nunca aceitar usuario_id do cliente. Recurso inexistente ou de terceiro retorna 404. Em operações com vários IDs, validar todos na mesma transação antes de gravar.
+
+## Contrato do frontend
+
+O [OpenAPI 3.1](openapi.yaml) descreve a API planejada. Para visualizar o contrato, abra o YAML em um editor compatível com OpenAPI 3.1. O arquivo não publica um servidor.
+
+Os exemplos usam JSON com campos em camelCase, exceto a resposta de login. Enviar valores em reais como strings decimais com duas casas, por exemplo `"85.50"`. Usar `version` nas alterações para detectar edições concorrentes. O contrato ainda precisa ser confrontado com os controllers quando forem implementados.
 
 ## Matriz de rotas
 
