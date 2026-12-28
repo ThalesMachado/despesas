@@ -4,16 +4,24 @@
 
 O backend usa Kotlin, Spring Boot e Spring Data JPA. A conexão com PostgreSQL está configurada e há um teste de inicialização com H2. Ainda não há endpoints de despesas.
 
-## Próximos passos propostos
+## Objetivo da primeira versão
 
-- [ ] Definir quem vai usar o sistema e qual problema a primeira versão deve resolver.
-- [ ] Descrever um exemplo real de uso e o resultado esperado.
-- [ ] Definir os dados obrigatórios e as regras de validação para esse exemplo.
-- [ ] Planejar como criar e atualizar as tabelas. Hoje o Hibernate apenas valida o esquema.
-- [ ] Implementar o primeiro fluxo e testar o caso de sucesso e os erros de validação.
-- [ ] Documentar como reproduzir o fluxo localmente.
+Planejar cada mês pelo salário que vai pagar as contas, acompanhar o que ainda está livre e decidir quanto da sobra investir em objetivos futuros. O uso inicial é pessoal. Nomes de cartões, datas de corte, categorias, valores e objetivos pertencem ao cadastro de quem usa o sistema. Os exemplos de 2027 servem para testar as regras.
 
-Uma possibilidade para o primeiro fluxo é cadastrar uma despesa e consultá-la depois. O escopo ainda está em aberto.
+## Fluxo mensal
+
+1. Abrir o ciclo atual ou futuro e informar receitas previstas, contas, parcelas, provisões e orçamento semanal.
+2. Conferir o saldo livre e ajustar o plano conforme entram compras ou mudam as previsões.
+3. Criar ou escolher um objetivo pelo nome, valor alvo e saldo já acumulado.
+4. Destinar parte ou toda a sobra a um ou mais objetivos. Mostrar cada aporte como saída na seção **Investimentos** do mês.
+5. Confirmar o que foi investido e consultar o progresso por objetivo e por mês de origem.
+
+## Próximos passos
+
+- [ ] Validar o [exemplo de planejamento e aportes](objetivos.md) e as regras de confirmação.
+- [ ] Reproduzir os saldos da planilha em meses sem aportes.
+- [ ] Testar o fluxo completo em dois meses, incluindo simulações e cancelamentos.
+- [ ] Preparar as migrações e implementar o planejamento mensal antes dos relatórios.
 
 ## Acompanhamento
 

@@ -36,6 +36,23 @@ erDiagram
     CICLO ||--o{ PROVISAO : reserva
     PROVISAO o|--o{ DESPESA : cobre
 
+    CICLO ||--o{ APORTE : financia
+    OBJETIVO ||--o{ APORTE : recebe
+
+    OBJETIVO {
+        bigint id PK
+        text nome
+        numeric valor_alvo
+        numeric saldo_inicial
+    }
+    APORTE {
+        bigint id PK
+        bigint ciclo_id FK
+        bigint objetivo_id FK
+        numeric valor
+        text estado
+        date confirmado_em
+    }
     CENARIO {
         bigint id PK
         text nome UK
@@ -109,7 +126,7 @@ erDiagram
 
 ## Regras para as migrações
 
-- **Tipos.** Usar IDs gerados, datas sem horário e valores em reais com NUMERIC(14,2). Valores positivos, exceto a cota, que pode ser zero. Campos obrigatórios salvo as exceções abaixo.
+- **Tipos.** Usar IDs gerados, datas sem horário e valores em reais com NUMERIC(14,2). Valores positivos, exceto a cota e o saldo inicial, que podem ser zero. Campos obrigatórios salvo as exceções abaixo.
 - **Cenários.** Um único cenário PRINCIPAL por enquanto, garantido por índice único parcial. Para SIMULACAO, copiar os ciclos envolvidos e seus movimentos, remapeando as referências internas. Nunca somar cenários. Comparar janeiro e fevereiro dentro do mesmo cenário.
 - **Ciclos.** Competência é o primeiro dia do mês do salário, única por cenário. Exigir início anterior à virada. A janela de cada cartão inclui o início e exclui o fim. Validar ausência de sobreposição por cartão dentro do cenário e exigir uma única janela para cada nova compra no crédito. Persistir o ciclo encontrado. Não recalcular o histórico automaticamente ao editar o calendário.
 - **Despesas.** Origens BASE, NOVA e PARCELA. Meios CREDITO, PIX, DEBITO e OUTRO. Cartão obrigatório apenas no crédito e nulo nos demais meios. Usar chave estrangeira composta de (ciclo_id, cartao_id) para janela_cartao. A data pode faltar nas bases e parcelas históricas. Exigir data para compras novas e gastos semanais. Uma linha sem cartão reconhecido em B22 fica em revisão e continua no total de conferência da importação até ser classificada.
@@ -118,13 +135,23 @@ erDiagram
 - **Reservas.** Transferência liga dois ciclos distintos do mesmo cenário, com destino posterior. Debitar na origem e creditar no destino uma vez. Uma provisão cobre várias despesas do mesmo ciclo via provisao_id opcional. Impedir que a mesma despesa consuma simultaneamente a cota semanal e uma provisão.
 - **Integridade.** Validar regras entre linhas na transação de gravação, inclusive cenário, calendário e sequência de parcelas. Bloquear exclusão de cadastros em uso. Indexar despesa por (ciclo_id, data_compra), (ciclo_id, cartao_id) e (ciclo_id, categoria_id).
 
+## Objetivos e aportes
+
+Extensão da planilha descrita em [Planejamento de objetivos](objetivos.md). O objetivo atravessa ciclos. O aporte associa o valor a um ciclo e a um objetivo. Exibir o aporte como saída de investimento sem inserir uma segunda linha em DESPESA.
+
+- Nome obrigatório e não vazio, alvo positivo, saldo inicial não negativo. O saldo inicial registra apenas o acumulado anterior ao histórico de aportes. Calcular o saldo atual a partir dos aportes confirmados do cenário principal.
+- Valor do aporte positivo. Estados PLANEJADO, CONFIRMADO e CANCELADO. A data confirmado_em é obrigatória apenas para CONFIRMADO e nula nos demais estados. Confirmar atualiza o registro existente.
+- Permitir vários aportes por ciclo e objetivo. Indexar por (ciclo_id, estado) e (objetivo_id, estado). Ao reservar um valor, bloquear o ciclo e recalcular a disponibilidade na mesma transação. Ao confirmar, validar o estado anterior e o cenário principal.
+- Simulações compartilham o cadastro de objetivos. Ao copiar ciclos, representar os aportes ativos como planejados no cenário simulado. Nunca incluí-los no acumulado real.
+
 ## Como reproduzir o saldo
 
 ```text
 recursos = soma das entradas + transferências recebidas − transferências enviadas
 reserva semanal = máximo(0, cota total − soma das despesas semanais)
 restante de cada provisão = máximo(0, valor previsto − despesas vinculadas)
-saldo = recursos − todas as despesas − reserva semanal − soma dos restantes das provisões
+saldo antes de investir = recursos − todas as despesas − reserva semanal − soma dos restantes das provisões
+saldo livre = saldo antes de investir − aportes planejados e confirmados do ciclo
 ```
 
 A cota de B18 cobre o ciclo inteiro. Os três primeiros períodos têm sete dias cada. O quarto começa no dia 22 do ciclo e vai até a véspera da virada. Dividir a cota por quatro e ajustar centavos no último período. Cada período pode ficar negativo. Aplicar o piso zero somente à reserva do ciclo, como em B5.
@@ -137,13 +164,13 @@ A cota de B18 cobre o ciclo inteiro. Os três primeiros períodos têm sete dias
 2. Criar entradas, parcelamentos, provisões e despesas. Conferir uma compra em três parcelas atravessando dezembro e janeiro. Repetir a geração sem duplicar valores.
 3. Criar transferências e consultas de saldo. Testar uma provisão de R$ 300 com R$ 120 já lançados. Devem restar R$ 180 reservados. Mover R$ 200 entre ciclos deve preservar o total combinado.
 4. Comparar os resultados com B4:B6, B10:B22 e E5:E8 de cada mês. Explicar diferenças antes de importar. Alterar a simulação e verificar que o principal permanece intacto.
+5. Criar objetivos e aportes. Validar a evolução do saldo nos dois ciclos do [exemplo](objetivos.md).
 
 ## Questões antes de escrever SQL
 
 - Manter a referência do dia 28 para parcelas quando o fechamento real do cartão mudar? A proposta usa a competência da primeira fatura e avança mês a mês.
 - Como tratar compras anteriores à primeira semana? Janeiro!E5 as inclui se a virada coincidir. Fevereiro!E5 exige também a data inicial.
 - Precisamos distinguir valores previstos, confirmados e pagos? O modelo inicial mantém um valor por item e não registra pagamentos parciais.
-- O sistema será pessoal ou compartilhado? O desenho assume um único titular. Se houver vários, definir a titularidade e o escopo das chaves únicas antes da primeira migração.
 
 ## Ajustes identificados na leitura das fórmulas
 

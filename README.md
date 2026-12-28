@@ -35,3 +35,4 @@ The test uses an in-memory database and does not require PostgreSQL.
 - [Plano do projeto](docs/plano.md)
 - [Decisões de arquitetura](docs/adr/README.md)
 - [Regras da planilha de 2027](docs/regras-planilha.md)
+- [Planejamento mensal e objetivos de investimento](docs/objetivos.md)
