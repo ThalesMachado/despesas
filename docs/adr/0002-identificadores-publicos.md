@@ -49,3 +49,7 @@ Usar DTOs explícitos. Nunca expor PKs ou FKs internas no JWT, JSON, URLs, cabe�
 ## Referências
 
 [UUIDv4 no RFC 9562](https://www.rfc-editor.org/rfc/rfc9562.html#section-5.4) · [Estrutura de Snowflake no Discord](https://docs.discord.com/developers/reference#snowflakes) · [OWASP sobre autorização de objetos](https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html)
+
+## Aplicação no [ADR 0013](0013-integridade-orcamento.md)
+
+V17 bloqueia a alteração de public_id. A rota estática de resumo por período tem precedência sobre o parâmetro de competência.

@@ -19,6 +19,7 @@ Ao abrir o objetivo, a pessoa vê 43% da meta alcançada e consegue identificar 
 ## Regras para a primeira versão
 
 - **Planejar.** Selecionar o mês e o objetivo. Informar um valor ou escolher usar todo o saldo livre positivo. Guardar o valor escolhido naquele momento. Permitir dividir a sobra entre objetivos e prever aportes em meses futuros.
+- **Editar.** Usar PATCH no aporte planejado com a versão atual. Alterar valor ou previsão em comando separado, recalculando a sobra. Para trocar o objetivo, cancelar a reserva e criar outra.
 - **Confirmar.** Exigir ciclo ABERTO no cenário principal. Reservar reduz o disponível do mês. Confirmar soma ao objetivo sem descontar novamente do mês. Uma segunda confirmação do mesmo aporte não muda os saldos. A confirmação registra uma movimentação feita pela pessoa, sem executar transferência bancária.
 - **Rever.** Cancelar um aporte planejado devolve o valor ao mês e retira a previsão do objetivo. Se uma nova conta tornar o mês negativo, mostrar o déficit e permitir rever o plano. Não reduzir investimentos confirmados automaticamente.
 - **Separar destinos.** Uma transferência para o próximo mês financia outro orçamento. Uma provisão cobre uma despesa esperada. Um aporte acumula dinheiro em um objetivo. Ao calcular a sobra, descontar cada destinação uma única vez.

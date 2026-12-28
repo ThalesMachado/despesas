@@ -17,3 +17,7 @@ Começar em PLANEJADO, permitir abertura explícita para ABERTO e fechamento par
 ## Consequências
 
 O fechamento preserva previsões ainda pendentes, identificadas como tal. Destinar a sobra a aporte, transferência ou mantê-la sem destino antes do fechamento. Nenhum repasse automático. Bloquear qualquer alteração que afete ciclo fechado, inclusive via transferência, recorrência ou parcela.
+
+## Aplicação no [ADR 0013](0013-integridade-orcamento.md)
+
+Desde V15, inserir evento_ciclo é o único comando de transição. A trigger verifica o estado anterior, protege o fechamento e atualiza a versão. O serviço verifica a versão esperada antes de inserir o evento.

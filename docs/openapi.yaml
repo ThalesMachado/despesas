@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Despesas
-  version: 0.1.0
+  version: 0.2.0
   description: Contrato proposto para o frontend. Endpoints ainda não implementados. Usar HTTPS. Sem cenário explícito,
     consultar o principal do titular autenticado. Valores em BRL, datas civis e instantes UTC. Os exemplos usam
     dados fictícios.
@@ -1231,6 +1231,39 @@ paths:
           $ref: '#/components/responses/Erro403'
         '404':
           $ref: '#/components/responses/Erro404'
+    patch:
+      tags:
+      - Movimentações
+      operationId: editarAporte
+      summary: Ajustar aporte planejado
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EditarAporte'
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Aporte'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+        '409':
+          $ref: '#/components/responses/Erro409'
+      description: Preservar ciclo e objetivo. Recalcular a sobra na mesma transação. Conflitos de versão, saldo
+        ou estado retornam 409.
   /aportes/{publicId}/cancelar:
     parameters:
     - $ref: '#/components/parameters/publicId'
@@ -1695,6 +1728,8 @@ paths:
           $ref: '#/components/responses/Erro404'
         '409':
           $ref: '#/components/responses/Erro409'
+      description: Gravar evento com motivo e versão esperada do ciclo. Conflito de estado ou aporte pendente no
+        fechamento do principal retorna 409.
   /ciclos/{competencia}/fechar:
     parameters:
     - $ref: '#/components/parameters/competencia'
@@ -1731,6 +1766,8 @@ paths:
           $ref: '#/components/responses/Erro404'
         '409':
           $ref: '#/components/responses/Erro409'
+      description: Gravar evento com motivo e versão esperada do ciclo. Conflito de estado ou aporte pendente no
+        fechamento do principal retorna 409.
   /ciclos/{competencia}/reabrir:
     parameters:
     - $ref: '#/components/parameters/competencia'
@@ -1767,6 +1804,8 @@ paths:
           $ref: '#/components/responses/Erro404'
         '409':
           $ref: '#/components/responses/Erro409'
+      description: Gravar evento com motivo e versão esperada do ciclo. Conflito de estado ou aporte pendente no
+        fechamento do principal retorna 409.
   /ciclos/{competencia}/entradas:
     parameters:
     - $ref: '#/components/parameters/competencia'
@@ -2039,6 +2078,7 @@ paths:
           $ref: '#/components/responses/Erro403'
         '404':
           $ref: '#/components/responses/Erro404'
+      description: Somente transferências enviadas pelo ciclo.
     post:
       tags:
       - Ciclos
@@ -2497,6 +2537,8 @@ paths:
           $ref: '#/components/responses/Erro404'
         '409':
           $ref: '#/components/responses/Erro409'
+      description: Gravar evento com motivo e versão esperada do ciclo. Conflito de estado ou aporte pendente no
+        fechamento do principal retorna 409.
   /cenarios/{cenarioPublicId}/ciclos/{competencia}/fechar:
     parameters:
     - $ref: '#/components/parameters/cenarioPublicId'
@@ -2534,6 +2576,8 @@ paths:
           $ref: '#/components/responses/Erro404'
         '409':
           $ref: '#/components/responses/Erro409'
+      description: Gravar evento com motivo e versão esperada do ciclo. Conflito de estado ou aporte pendente no
+        fechamento do principal retorna 409.
   /cenarios/{cenarioPublicId}/ciclos/{competencia}/reabrir:
     parameters:
     - $ref: '#/components/parameters/cenarioPublicId'
@@ -2571,6 +2615,8 @@ paths:
           $ref: '#/components/responses/Erro404'
         '409':
           $ref: '#/components/responses/Erro409'
+      description: Gravar evento com motivo e versão esperada do ciclo. Conflito de estado ou aporte pendente no
+        fechamento do principal retorna 409.
   /cenarios/{cenarioPublicId}/ciclos/{competencia}/entradas:
     parameters:
     - $ref: '#/components/parameters/cenarioPublicId'
@@ -2848,6 +2894,7 @@ paths:
           $ref: '#/components/responses/Erro403'
         '404':
           $ref: '#/components/responses/Erro404'
+      description: Somente transferências enviadas pelo ciclo.
     post:
       tags:
       - Ciclos
@@ -3002,6 +3049,272 @@ paths:
           $ref: '#/components/responses/Erro404'
         '409':
           $ref: '#/components/responses/Erro409'
+  /ciclos/{competencia}/eventos:
+    parameters:
+    - $ref: '#/components/parameters/competencia'
+    get:
+      tags:
+      - Ciclos
+      operationId: listarEventos
+      summary: Histórico de transições do ciclo
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/EventoCiclo'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+  /ciclos/{competencia}/transferencias/recebidas:
+    parameters:
+    - $ref: '#/components/parameters/competencia'
+    get:
+      tags:
+      - Ciclos
+      operationId: transferenciasRecebidas
+      summary: Transferências com destino neste ciclo
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Transferencia'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+  /ciclos/resumo:
+    get:
+      tags:
+      - Ciclos
+      operationId: resumoPeriodo
+      summary: Consolidar ciclos no período inclusivo
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResumoPeriodo'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+      parameters:
+      - $ref: '#/components/parameters/qde'
+      - $ref: '#/components/parameters/qate'
+      description: Somar os resumos do intervalo. Transferências internas ao período se anulam nos recursos líquidos.
+        Omitir competências sem ciclo.
+  /cenarios/{cenarioPublicId}/ciclos/{competencia}/eventos:
+    parameters:
+    - $ref: '#/components/parameters/cenarioPublicId'
+    - $ref: '#/components/parameters/competencia'
+    get:
+      tags:
+      - Ciclos
+      operationId: listarEventosNoCenario
+      summary: Histórico de transições do ciclo
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/EventoCiclo'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+  /cenarios/{cenarioPublicId}/ciclos/{competencia}/transferencias/recebidas:
+    parameters:
+    - $ref: '#/components/parameters/cenarioPublicId'
+    - $ref: '#/components/parameters/competencia'
+    get:
+      tags:
+      - Ciclos
+      operationId: transferenciasRecebidasNoCenario
+      summary: Transferências com destino neste ciclo
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Transferencia'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+  /cenarios/{cenarioPublicId}/ciclos/resumo:
+    parameters:
+    - $ref: '#/components/parameters/cenarioPublicId'
+    get:
+      tags:
+      - Ciclos
+      operationId: resumoPeriodoNoCenario
+      summary: Consolidar ciclos no período inclusivo
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResumoPeriodo'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+      parameters:
+      - $ref: '#/components/parameters/qde'
+      - $ref: '#/components/parameters/qate'
+      description: Somar os resumos do intervalo. Transferências internas ao período se anulam nos recursos líquidos.
+        Omitir competências sem ciclo.
+  /parcelamentos/{publicId}/parcelas:
+    parameters:
+    - $ref: '#/components/parameters/publicId'
+    get:
+      tags:
+      - Ciclos
+      operationId: listarParcelas
+      summary: Parcelas por ordem de competência
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Despesa'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+  /recorrencias/{publicId}/lancamentos:
+    parameters:
+    - $ref: '#/components/parameters/publicId'
+    get:
+      tags:
+      - Ciclos
+      operationId: listarLancamentos
+      summary: Lançamentos gerados pela recorrência
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  oneOf:
+                  - $ref: '#/components/schemas/Entrada'
+                  - $ref: '#/components/schemas/Despesa'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+      parameters:
+      - $ref: '#/components/parameters/qde'
+      - $ref: '#/components/parameters/qate'
+  /cenarios/{publicId}/comparacao:
+    parameters:
+    - $ref: '#/components/parameters/publicId'
+    get:
+      tags:
+      - Ciclos
+      operationId: compararSimulacao
+      summary: Comparar simulação com sua fotografia inicial
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ComparacaoMensal'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+        '409':
+          $ref: '#/components/responses/Erro409'
+      description: Somente simulações. Para o cenário principal, retornar 409. Diferença = saldo atual menos o inicial.
 components:
   securitySchemes:
     bearerAuth:
@@ -3163,6 +3476,7 @@ components:
         email:
           type: string
           format: email
+          maxLength: 254
         senha:
           type: string
           format: password
@@ -3220,6 +3534,7 @@ components:
           type: string
           minLength: 1
           maxLength: 100
+          pattern: \S
         sobrenome:
           anyOf:
           - type: string
@@ -3264,6 +3579,7 @@ components:
           type: string
           minLength: 1
           maxLength: 100
+          pattern: \S
         sobrenome:
           anyOf:
           - type: string
@@ -3297,9 +3613,13 @@ components:
         fusoHorario:
           type: string
           example: America/Sao_Paulo
+          pattern: \S
+          maxLength: 100
         idioma:
           type: string
           example: pt-BR
+          pattern: \S
+          maxLength: 10
         moeda:
           type: string
           enum:
@@ -3337,9 +3657,13 @@ components:
         fusoHorario:
           type: string
           example: America/Sao_Paulo
+          pattern: \S
+          maxLength: 100
         idioma:
           type: string
           example: pt-BR
+          pattern: \S
+          maxLength: 10
         moeda:
           type: string
           enum:
@@ -3370,12 +3694,16 @@ components:
         dispositivo:
           type: string
           minLength: 1
+          pattern: \S
+          maxLength: 160
         ip:
           type: string
           example: 192.0.2.1
         fusoHorario:
           type: string
           minLength: 1
+          pattern: \S
+          maxLength: 100
         origemFuso:
           type: string
           enum:
@@ -3418,6 +3746,7 @@ components:
         nome:
           type: string
           minLength: 1
+          pattern: \S
         tipo:
           type: string
           enum:
@@ -3453,6 +3782,7 @@ components:
         nome:
           type: string
           minLength: 1
+          pattern: \S
         de:
           $ref: '#/components/schemas/Competencia'
         ate:
@@ -3475,6 +3805,7 @@ components:
         nome:
           type: string
           minLength: 1
+          pattern: \S
       required:
       - version
       minProperties: 2
@@ -3486,6 +3817,7 @@ components:
         nome:
           type: string
           minLength: 1
+          pattern: \S
       required:
       - nome
     Categoria:
@@ -3497,6 +3829,7 @@ components:
         nome:
           type: string
           minLength: 1
+          pattern: \S
         version:
           type: integer
           minimum: 0
@@ -3514,6 +3847,7 @@ components:
         nome:
           type: string
           minLength: 1
+          pattern: \S
       required:
       - version
       minProperties: 2
@@ -3525,9 +3859,11 @@ components:
         nome:
           type: string
           minLength: 1
+          pattern: \S
         grupoRelatorio:
           type: string
           minLength: 1
+          pattern: \S
         diaViradaPadrao:
           type: integer
           minimum: 1
@@ -3545,9 +3881,11 @@ components:
         nome:
           type: string
           minLength: 1
+          pattern: \S
         grupoRelatorio:
           type: string
           minLength: 1
+          pattern: \S
         diaViradaPadrao:
           type: integer
           minimum: 1
@@ -3571,9 +3909,11 @@ components:
         nome:
           type: string
           minLength: 1
+          pattern: \S
         grupoRelatorio:
           type: string
           minLength: 1
+          pattern: \S
         diaViradaPadrao:
           type: integer
           minimum: 1
@@ -3589,6 +3929,7 @@ components:
         nome:
           type: string
           minLength: 1
+          pattern: \S
         valorAlvo:
           $ref: '#/components/schemas/Positivo'
         dataAlvo:
@@ -3615,6 +3956,7 @@ components:
         nome:
           type: string
           minLength: 1
+          pattern: \S
         valorAlvo:
           $ref: '#/components/schemas/Positivo'
         dataAlvo:
@@ -3643,6 +3985,7 @@ components:
         nome:
           type: string
           minLength: 1
+          pattern: \S
         valorAlvo:
           $ref: '#/components/schemas/Positivo'
         dataAlvo:
@@ -3663,11 +4006,11 @@ components:
         cenarioPublicId:
           $ref: '#/components/schemas/Identificador'
         saldoAtual:
-          $ref: '#/components/schemas/NaoNegativo'
+          $ref: '#/components/schemas/TotalNaoNegativo'
         saldoProjetado:
-          $ref: '#/components/schemas/NaoNegativo'
+          $ref: '#/components/schemas/TotalNaoNegativo'
         faltaInvestir:
-          $ref: '#/components/schemas/NaoNegativo'
+          $ref: '#/components/schemas/TotalNaoNegativo'
         progressoPercentual:
           type: number
           minimum: 0
@@ -3716,6 +4059,7 @@ components:
         descricao:
           type: string
           minLength: 1
+          pattern: \S
         meio:
           anyOf:
           - type: string
@@ -3759,6 +4103,45 @@ components:
       - inicio
       description: Entrada sem categoria, meio ou cartão. Despesa exige categoria e meio. Cartão obrigatório apenas
         para crédito. Frequência mensal e ativa por padrão.
+      oneOf:
+      - properties:
+          natureza:
+            const: ENTRADA
+          categoriaPublicId:
+            type: 'null'
+          meio:
+            type: 'null'
+          cartaoPublicId:
+            type: 'null'
+      - required:
+        - categoriaPublicId
+        - meio
+        - cartaoPublicId
+        properties:
+          natureza:
+            const: DESPESA
+          categoriaPublicId:
+            $ref: '#/components/schemas/Identificador'
+          meio:
+            const: CREDITO
+          cartaoPublicId:
+            $ref: '#/components/schemas/Identificador'
+      - required:
+        - categoriaPublicId
+        - meio
+        properties:
+          natureza:
+            const: DESPESA
+          categoriaPublicId:
+            $ref: '#/components/schemas/Identificador'
+          meio:
+            type: string
+            enum:
+            - PIX
+            - DEBITO
+            - OUTRO
+          cartaoPublicId:
+            type: 'null'
     Recorrencia:
       type: object
       additionalProperties: false
@@ -3775,6 +4158,7 @@ components:
         descricao:
           type: string
           minLength: 1
+          pattern: \S
         meio:
           anyOf:
           - type: string
@@ -3824,6 +4208,45 @@ components:
       - version
       - ativa
       - frequencia
+      oneOf:
+      - properties:
+          natureza:
+            const: ENTRADA
+          categoriaPublicId:
+            type: 'null'
+          meio:
+            type: 'null'
+          cartaoPublicId:
+            type: 'null'
+      - required:
+        - categoriaPublicId
+        - meio
+        - cartaoPublicId
+        properties:
+          natureza:
+            const: DESPESA
+          categoriaPublicId:
+            $ref: '#/components/schemas/Identificador'
+          meio:
+            const: CREDITO
+          cartaoPublicId:
+            $ref: '#/components/schemas/Identificador'
+      - required:
+        - categoriaPublicId
+        - meio
+        properties:
+          natureza:
+            const: DESPESA
+          categoriaPublicId:
+            $ref: '#/components/schemas/Identificador'
+          meio:
+            type: string
+            enum:
+            - PIX
+            - DEBITO
+            - OUTRO
+          cartaoPublicId:
+            type: 'null'
     EditarRecorrencia:
       type: object
       additionalProperties: false
@@ -3834,6 +4257,7 @@ components:
         descricao:
           type: string
           minLength: 1
+          pattern: \S
         meio:
           anyOf:
           - type: string
@@ -3866,7 +4290,35 @@ components:
       required:
       - version
       minProperties: 2
-      description: Enviar a versão lida e somente os campos alterados. Use null para limpar campos anuláveis.
+      description: Enviar a versão lida e somente os campos alterados. Use null para limpar campos anuláveis. Validar
+        o resultado da edição com os campos persistidos. Cartão obrigatório apenas para crédito.
+      allOf:
+      - if:
+          required:
+          - meio
+          properties:
+            meio:
+              type: string
+              enum:
+              - CREDITO
+        then:
+          properties:
+            cartaoPublicId:
+              $ref: '#/components/schemas/Identificador'
+      - if:
+          required:
+          - meio
+          properties:
+            meio:
+              type: string
+              enum:
+              - PIX
+              - DEBITO
+              - OUTRO
+        then:
+          properties:
+            cartaoPublicId:
+              type: 'null'
     CriarCiclo:
       type: object
       additionalProperties: false
@@ -3945,6 +4397,7 @@ components:
         motivo:
           type: string
           minLength: 1
+          pattern: \S
         version:
           type: integer
           minimum: 0
@@ -3994,19 +4447,19 @@ components:
         competencia:
           $ref: '#/components/schemas/Competencia'
         recursos:
-          $ref: '#/components/schemas/Dinheiro'
+          $ref: '#/components/schemas/TotalMonetario'
         despesas:
-          $ref: '#/components/schemas/NaoNegativo'
+          $ref: '#/components/schemas/TotalNaoNegativo'
         reservaSemanal:
-          $ref: '#/components/schemas/NaoNegativo'
+          $ref: '#/components/schemas/TotalNaoNegativo'
         provisoesRestantes:
-          $ref: '#/components/schemas/NaoNegativo'
+          $ref: '#/components/schemas/TotalNaoNegativo'
         saldoAntesDeInvestir:
-          $ref: '#/components/schemas/Dinheiro'
+          $ref: '#/components/schemas/TotalMonetario'
         aportes:
-          $ref: '#/components/schemas/NaoNegativo'
+          $ref: '#/components/schemas/TotalNaoNegativo'
         saldoLivre:
-          $ref: '#/components/schemas/Dinheiro'
+          $ref: '#/components/schemas/TotalMonetario'
       required:
       - cenarioPublicId
       - competencia
@@ -4038,11 +4491,11 @@ components:
           type: string
           format: date
         cota:
-          $ref: '#/components/schemas/NaoNegativo'
+          $ref: '#/components/schemas/TotalNaoNegativo'
         gasto:
-          $ref: '#/components/schemas/NaoNegativo'
+          $ref: '#/components/schemas/TotalNaoNegativo'
         disponivel:
-          $ref: '#/components/schemas/Dinheiro'
+          $ref: '#/components/schemas/TotalMonetario'
       required:
       - inicio
       - fimExclusivo
@@ -4062,11 +4515,11 @@ components:
           type: string
           format: date
         base:
-          $ref: '#/components/schemas/NaoNegativo'
+          $ref: '#/components/schemas/TotalNaoNegativo'
         novasCompras:
-          $ref: '#/components/schemas/NaoNegativo'
+          $ref: '#/components/schemas/TotalNaoNegativo'
         total:
-          $ref: '#/components/schemas/NaoNegativo'
+          $ref: '#/components/schemas/TotalNaoNegativo'
       required:
       - cartaoPublicId
       - inicio
@@ -4081,6 +4534,7 @@ components:
         descricao:
           type: string
           minLength: 1
+          pattern: \S
         valor:
           $ref: '#/components/schemas/Positivo'
       required:
@@ -4099,6 +4553,7 @@ components:
         descricao:
           type: string
           minLength: 1
+          pattern: \S
         valor:
           $ref: '#/components/schemas/Positivo'
         estado:
@@ -4127,6 +4582,7 @@ components:
         descricao:
           type: string
           minLength: 1
+          pattern: \S
         valor:
           $ref: '#/components/schemas/Positivo'
       required:
@@ -4140,11 +4596,13 @@ components:
         descricao:
           type: string
           minLength: 1
+          pattern: \S
         cartaoPublicId:
           $ref: '#/components/schemas/Identificador'
         quantidade:
           type: integer
           minimum: 1
+          maximum: 2147483647
         valorTotal:
           $ref: '#/components/schemas/Positivo'
       required:
@@ -4152,6 +4610,8 @@ components:
       - cartaoPublicId
       - quantidade
       - valorTotal
+      description: Exigir ao menos um centavo por parcela. Distribuir o resto em centavos pelas primeiras parcelas.
+        Atualizar o cronograma completo na mesma transação, preservando parcelas realizadas.
     Parcelamento:
       type: object
       additionalProperties: false
@@ -4165,11 +4625,13 @@ components:
         descricao:
           type: string
           minLength: 1
+          pattern: \S
         cartaoPublicId:
           $ref: '#/components/schemas/Identificador'
         quantidade:
           type: integer
           minimum: 1
+          maximum: 2147483647
         valorTotal:
           $ref: '#/components/schemas/Positivo'
         estado:
@@ -4207,12 +4669,14 @@ components:
         descricao:
           type: string
           minLength: 1
+          pattern: \S
         valorTotal:
           $ref: '#/components/schemas/Positivo'
       required:
       - version
       minProperties: 2
-      description: Enviar a versão lida e somente os campos alterados. Use null para limpar campos anuláveis.
+      description: Exigir ao menos um centavo por parcela. Distribuir o resto em centavos pelas primeiras parcelas.
+        Atualizar o cronograma completo na mesma transação, preservando parcelas realizadas.
     CriarTransferencia:
       type: object
       additionalProperties: false
@@ -4224,6 +4688,7 @@ components:
       required:
       - competenciaDestino
       - valor
+      description: A competência de destino deve ser posterior à origem no mesmo cenário. Ambos devem estar editáveis.
     Transferencia:
       type: object
       additionalProperties: false
@@ -4364,6 +4829,7 @@ components:
         descricao:
           type: string
           minLength: 1
+          pattern: \S
         valorPrevisto:
           $ref: '#/components/schemas/Positivo'
         dataVencimento:
@@ -4382,24 +4848,19 @@ components:
         descricao:
           type: string
           minLength: 1
+          pattern: \S
         valorPrevisto:
-          anyOf:
-          - $ref: '#/components/schemas/Positivo'
-          - type: 'null'
+          $ref: '#/components/schemas/Positivo'
         dataVencimento:
           anyOf:
           - type: string
             format: date
           - type: 'null'
         valorRealizado:
-          anyOf:
-          - $ref: '#/components/schemas/Positivo'
-          - type: 'null'
+          $ref: '#/components/schemas/Positivo'
         dataRealizacao:
-          anyOf:
-          - type: string
-            format: date
-          - type: 'null'
+          type: string
+          format: date
       required:
       - descricao
       oneOf:
@@ -4415,7 +4876,7 @@ components:
         - valorRealizado
         - dataRealizacao
       description: Enviar valorPrevisto para planejar. Para realização imediata, enviar valorRealizado e dataRealizacao
-        juntos.
+        juntos. Omitir valores ausentes em vez de enviar null. Realização somente em ciclo aberto do principal.
     Entrada:
       type: object
       additionalProperties: false
@@ -4429,6 +4890,7 @@ components:
         descricao:
           type: string
           minLength: 1
+          pattern: \S
         valorPrevisto:
           anyOf:
           - $ref: '#/components/schemas/Positivo'
@@ -4482,6 +4944,7 @@ components:
         descricao:
           type: string
           minLength: 1
+          pattern: \S
         valorPrevisto:
           $ref: '#/components/schemas/Positivo'
         dataVencimento:
@@ -4511,6 +4974,7 @@ components:
           anyOf:
           - type: string
             minLength: 1
+            pattern: \S
           - type: 'null'
         semanal:
           type: boolean
@@ -4521,7 +4985,48 @@ components:
       required:
       - version
       minProperties: 2
-      description: Enviar a versão lida e somente os campos alterados. Use null para limpar campos anuláveis.
+      description: Enviar a versão lida e somente os campos alterados. Use null para limpar campos anuláveis. Validar
+        o resultado da edição com os campos persistidos. Cartão obrigatório apenas para crédito.
+      allOf:
+      - if:
+          required:
+          - meio
+          properties:
+            meio:
+              type: string
+              enum:
+              - CREDITO
+        then:
+          properties:
+            cartaoPublicId:
+              $ref: '#/components/schemas/Identificador'
+      - if:
+          required:
+          - meio
+          properties:
+            meio:
+              type: string
+              enum:
+              - PIX
+              - DEBITO
+              - OUTRO
+        then:
+          properties:
+            cartaoPublicId:
+              type: 'null'
+      - if:
+          required:
+          - semanal
+          properties:
+            semanal:
+              const: true
+        then:
+          properties:
+            provisaoPublicId:
+              type: 'null'
+            dataCompra:
+              type: string
+              format: date
     CriarDespesa:
       type: object
       additionalProperties: false
@@ -4529,10 +5034,9 @@ components:
         descricao:
           type: string
           minLength: 1
+          pattern: \S
         valorPrevisto:
-          anyOf:
-          - $ref: '#/components/schemas/Positivo'
-          - type: 'null'
+          $ref: '#/components/schemas/Positivo'
         dataVencimento:
           anyOf:
           - type: string
@@ -4565,6 +5069,7 @@ components:
           anyOf:
           - type: string
             minLength: 1
+            pattern: \S
           - type: 'null'
         semanal:
           type: boolean
@@ -4573,14 +5078,10 @@ components:
           - $ref: '#/components/schemas/Identificador'
           - type: 'null'
         valorRealizado:
-          anyOf:
-          - $ref: '#/components/schemas/Positivo'
-          - type: 'null'
+          $ref: '#/components/schemas/Positivo'
         dataRealizacao:
-          anyOf:
-          - type: string
-            format: date
-          - type: 'null'
+          type: string
+          format: date
       required:
       - descricao
       - categoriaPublicId
@@ -4599,7 +5100,8 @@ components:
         - valorRealizado
         - dataRealizacao
       description: Enviar valorPrevisto para planejar. Para realização imediata, enviar valorRealizado e dataRealizacao
-        juntos. Crédito exige cartão. Compra nova ou semanal exige data. Não combinar semanal com provisão.
+        juntos. Crédito exige cartão. Compra nova ou semanal exige data. Não combinar semanal com provisão. Omitir
+        valores ausentes em vez de enviar null. Realização somente em ciclo aberto do principal.
       allOf:
       - if:
           properties:
@@ -4667,6 +5169,7 @@ components:
         descricao:
           type: string
           minLength: 1
+          pattern: \S
         valorPrevisto:
           anyOf:
           - $ref: '#/components/schemas/Positivo'
@@ -4704,6 +5207,7 @@ components:
           anyOf:
           - type: string
             minLength: 1
+            pattern: \S
           - type: 'null'
         semanal:
           type: boolean
@@ -4764,3 +5268,97 @@ components:
       - parcelamentoPublicId
       - numeroParcela
       - version
+    TotalMonetario:
+      type: string
+      pattern: ^-?(0|[1-9][0-9]*)[.][0-9]{2}$
+      description: Reais em texto decimal com duas casas.
+      example: '150.00'
+    TotalNaoNegativo:
+      type: string
+      pattern: ^(0|[1-9][0-9]*)[.][0-9]{2}$
+      description: Reais em texto decimal com duas casas.
+      example: '150.00'
+    EditarAporte:
+      type: object
+      additionalProperties: false
+      required:
+      - version
+      minProperties: 2
+      properties:
+        version:
+          type: integer
+          minimum: 0
+        valor:
+          $ref: '#/components/schemas/Positivo'
+        previstoPara:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+    EventoCiclo:
+      type: object
+      additionalProperties: false
+      properties:
+        estadoAnterior:
+          type: string
+          enum:
+          - PLANEJADO
+          - ABERTO
+          - FECHADO
+        estadoNovo:
+          type: string
+          enum:
+          - PLANEJADO
+          - ABERTO
+          - FECHADO
+        motivo:
+          type: string
+          minLength: 1
+          pattern: \S
+        ocorridoEm:
+          type: string
+          format: date-time
+      required:
+      - estadoAnterior
+      - estadoNovo
+      - motivo
+      - ocorridoEm
+    ComparacaoMensal:
+      type: object
+      additionalProperties: false
+      properties:
+        competencia:
+          $ref: '#/components/schemas/Competencia'
+        inicial:
+          $ref: '#/components/schemas/Resumo'
+        atual:
+          $ref: '#/components/schemas/Resumo'
+        diferencaSaldoLivre:
+          $ref: '#/components/schemas/TotalMonetario'
+      required:
+      - competencia
+      - inicial
+      - atual
+      - diferencaSaldoLivre
+    ResumoPeriodo:
+      type: object
+      additionalProperties: false
+      properties:
+        meses:
+          type: array
+          items:
+            $ref: '#/components/schemas/Resumo'
+        recursos:
+          $ref: '#/components/schemas/TotalMonetario'
+        despesas:
+          $ref: '#/components/schemas/TotalNaoNegativo'
+        aportes:
+          $ref: '#/components/schemas/TotalNaoNegativo'
+        saldoLivre:
+          $ref: '#/components/schemas/TotalMonetario'
+      required:
+      - meses
+      - recursos
+      - despesas
+      - aportes
+      - saldoLivre

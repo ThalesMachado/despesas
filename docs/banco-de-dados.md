@@ -288,6 +288,10 @@ Criar HISTORICO_LOGIN na V1 após USUARIO. Cada evento pertence a uma conta e te
 - **Reservas.** Transferência liga dois ciclos distintos do mesmo cenário, com destino posterior. Debitar na origem e creditar no destino uma vez. Uma provisão cobre várias despesas do mesmo ciclo via provisao_id opcional. Impedir que a mesma despesa consuma simultaneamente a cota semanal e uma provisão.
 - **Integridade.** Validar regras entre linhas na transação de gravação, inclusive cenário, calendário e sequência de parcelas. Bloquear exclusão de cadastros em uso. Indexar despesa por (ciclo_id, data_compra), (ciclo_id, cartao_id) e (ciclo_id, categoria_id).
 
+## Regras de atualização
+
+As [migrations V15 a V17](migracoes.md#atualização-de-v14-para-v17) acrescentam restrições às 19 tabelas existentes. Inserir o evento para mudar o estado do ciclo. Gravar cronogramas completos em uma transação. O destino de uma transferência precisa ser posterior à origem. O UUID público não muda e a origem e a fotografia das simulações ficam congeladas.
+
 ## Objetivos e aportes
 
 Extensão da planilha descrita em [Planejamento de objetivos](objetivos.md). O objetivo atravessa ciclos. O aporte associa o valor a um ciclo e a um objetivo. Exibir o aporte como saída de investimento sem inserir uma segunda linha em DESPESA.

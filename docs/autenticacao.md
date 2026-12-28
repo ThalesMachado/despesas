@@ -73,7 +73,13 @@ Exemplo de consulta autenticada do resumo mensal — `GET /api/v1/ciclos/2027-01
 | GET | `/transferencias/{publicId}` | Ambos os ciclos do titular no mesmo cenário |
 | GET, PUT | `/ciclos/{competencia}/janelas/{cartaoPublicId}` | Ciclo e cartão do titular |
 | GET | `/objetivos/{publicId}/{projecao,aportes}` | Meta própria, incluindo cálculo mensal por prazo |
-| GET | `/aportes/{publicId}` | Ciclo e objetivo próprios |
+| GET, PATCH | `/aportes/{publicId}` | Ciclo e objetivo próprios. Editar somente valor e data prevista de um aporte planejado |
+| GET | `/ciclos/{competencia}/eventos` | Histórico de transições |
+| GET | `/ciclos/{competencia}/transferencias/recebidas` | Recebidas. A coleção original lista somente as enviadas |
+| GET | `/ciclos/resumo` | Consolidado por período inclusivo de e ate, antes da rota dinâmica de competência |
+| GET | `/parcelamentos/{publicId}/parcelas` | Cronograma do titular |
+| GET | `/recorrencias/{publicId}/lancamentos` | Entradas ou despesas geradas, com filtros de e ate |
+| GET | `/cenarios/{publicId}/comparacao` | Simulação e fotografia inicial por mês. Principal retorna 409 |
 | POST | `/aportes/{publicId}/{confirmar,cancelar}` | Apenas planejados. Confirmar somente no cenário principal |
 | POST | `/ciclos/{competencia}/{abrir,fechar,reabrir}` | Aplicar [transições e auditoria](adr/0006-fechamento.md) |
 | POST | `/{entradas,despesas}/{publicId}/realizar` | Apenas previsões próprias em ciclo aberto do principal |
@@ -92,6 +98,11 @@ Resolver a conta ativa pelo UUID do sub, sem receber ID do cliente. GET /me reto
 Na troca de senha, verificar a senha atual e atualizar hash e senha_alterada_em atomicamente. Retornar 204 sem corpo. Não registrar senhas no log nem no mecanismo de idempotência. Na primeira versão, trocar a senha não revoga JWTs já emitidos de contas ativas. A interface descarta o token local e solicita login novamente.
 
 ### Regras dos comandos
+
+- PATCH em aporte exige versão e ao menos um campo de edição. Confirmação e cancelamento preservam valor e previsão. Não aceitar alteração de vínculo.
+- Entradas e despesas novas devem omitir valores desconhecidos. Não enviar null no lugar de valor previsto, valor realizado ou data de realização. A resposta pode trazer campos nulos.
+- Validar PATCH com o registro persistido. Para recorrência de saída, exigir categoria e meio. Em crédito, exigir cartão. Cada parcela deve representar pelo menos um centavo. Totais agregados podem exceder a precisão de um item individual.
+- Mapear dados inválidos para 400, conflitos de estado e versão para 409 e recursos de outro titular para 404. Não devolver mensagens internas do PostgreSQL.
 
 - `GET /api/v1/ciclos?de=2027-01&ate=2027-12` filtra o intervalo inclusivo. Criar o ciclo com competência imutável e gerar previsões das regras ativas. Ao transferir, informar `competenciaDestino` no mesmo formato e cenário.
 - Criar cenários simulados exclusivamente por POST de simulação com `de` e `ate`. O cenário principal nasce com a conta. Alterações em um cenário não mudam o tipo ou a origem.

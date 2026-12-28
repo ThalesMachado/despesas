@@ -2,6 +2,8 @@ package com.github.thalesmachado.despesas
 
 import org.assertj.core.api.Assertions.assertThat
 import org.flywaydb.core.Flyway
+import org.flywaydb.core.api.FlywayException
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
@@ -117,5 +119,69 @@ class DespesasApplicationTests @Autowired constructor(
             WHERE table_schema = 'upgrade_metas' AND table_name <> 'flyway_schema_history'
             """.trimIndent(), Int::class.java,
         )).isEqualTo(19)
+    }
+
+    @Test
+    fun `upgrade V14 para V17 preserva registros e aplica regras no schema correto`() {
+        fun migrar(versao: String) = Flyway.configure().dataSource(dataSource)
+            .schemas("upgrade_integridade").target(versao).load().migrate().migrationsExecuted
+
+        assertThat(migrar("14")).isEqualTo(14)
+        jdbc.update("INSERT INTO upgrade_integridade.usuario (nome) VALUES ('Teste')")
+        jdbc.update(
+            """
+            INSERT INTO upgrade_integridade.cenario (usuario_id, nome, tipo)
+            SELECT id, 'A', 'PRINCIPAL' FROM upgrade_integridade.usuario
+            """.trimIndent(),
+        )
+        jdbc.update(
+            """
+            INSERT INTO upgrade_integridade.ciclo (usuario_id, cenario_id, competencia, inicio, virada, cota_total)
+            SELECT usuario_id, id, '2027-01-01', '2026-12-28', '2027-01-28', 150 FROM upgrade_integridade.cenario
+            """.trimIndent(),
+        )
+        assertThat(migrar("17")).isEqualTo(3)
+        jdbc.update(
+            """
+            INSERT INTO upgrade_integridade.evento_ciclo (usuario_id, ciclo_id, estado_anterior, estado_novo, motivo)
+            SELECT usuario_id, id, estado, 'ABERTO', 'Teste' FROM upgrade_integridade.ciclo
+            """.trimIndent(),
+        )
+        assertThat(migrar("17")).isZero()
+        assertThat(jdbc.queryForObject(
+            "SELECT estado = 'ABERTO' AND cota_total = 150 FROM upgrade_integridade.ciclo", Boolean::class.java,
+        )).isTrue()
+    }
+
+    @Test
+    fun `V16 bloqueia legado inconsistente e permite retomar apos conciliacao`() {
+        fun migrar(versao: String) = Flyway.configure().dataSource(dataSource)
+            .schemas("legado").target(versao).load().migrate().migrationsExecuted
+
+        migrar("14")
+        jdbc.update("INSERT INTO legado.usuario (nome) VALUES ('Teste')")
+        jdbc.update("INSERT INTO legado.cenario (usuario_id, nome, tipo) SELECT id, 'A', 'PRINCIPAL' FROM legado.usuario")
+        jdbc.update(
+            """
+            INSERT INTO legado.ciclo (usuario_id, cenario_id, competencia, inicio, virada)
+            SELECT usuario_id, id, mes, mes, mes + interval '1 month'
+            FROM legado.cenario CROSS JOIN (VALUES (DATE '2027-01-01'), (DATE '2027-02-01')) AS meses(mes)
+            """.trimIndent(),
+        )
+        jdbc.update(
+            """
+            INSERT INTO legado.transferencia (usuario_id, cenario_id, origem_id, destino_id, valor)
+            SELECT a.usuario_id, a.cenario_id, a.id, b.id, 100
+            FROM legado.ciclo a JOIN legado.ciclo b ON a.competencia > b.competencia
+            """.trimIndent(),
+        )
+        val erro = assertThrows(FlywayException::class.java) { migrar("17") }
+        assertThat(erro).hasStackTraceContaining("transferências em ordem inversa")
+        assertThat(jdbc.queryForObject(
+            "SELECT max(version::int) FROM legado.flyway_schema_history WHERE type = 'SQL'", Int::class.java,
+        )).isEqualTo(15)
+        assertThat(jdbc.update("UPDATE legado.transferencia SET origem_id = destino_id, destino_id = origem_id")).isEqualTo(1)
+        assertThat(migrar("17")).isEqualTo(2)
+        assertThat(jdbc.queryForObject("SELECT valor = 100 FROM legado.transferencia", Boolean::class.java)).isTrue()
     }
 }

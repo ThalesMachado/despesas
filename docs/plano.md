@@ -2,7 +2,7 @@
 
 ## Ponto de partida
 
-O backend usa Kotlin, Spring Boot e Spring Data JPA. A etapa 0 está concluída. Flyway e Hibernate usam PostgreSQL 16 nos testes de integração com Testcontainers. Os [doze ADRs](adr/README.md) registram as decisões aceitas. V1 a V14 cobrem as 19 tabelas, incluindo objetivos e aportes. A API ainda não foi implementada.
+O backend usa Kotlin, Spring Boot e Spring Data JPA. A etapa 0 está concluída. Flyway e Hibernate usam PostgreSQL 16 nos testes de integração com Testcontainers. Os [ADRs](adr/README.md) registram as decisões aceitas. V1 a V17 cobrem as 19 tabelas, incluindo objetivos e aportes. A API ainda não foi implementada.
 
 ## Objetivo da primeira versão
 
@@ -28,13 +28,14 @@ A branch `feat/database-migrations` parte do merge da PR #2. O [plano de impleme
 | 2 | V3–V6 | Categorias, cartões, ciclos e janelas |
 | 3 | V7–V12 | Recorrências, parcelas, provisões, entradas, despesas e transferências |
 | 4 | V13–V14 | Objetivos e aportes |
+| 5 | V15–V17 | Fechamento auditado, cronograma, transferências e proteção de identidade |
 
 ## Critérios de validação
 
 - [ ] Provisionar as três tabelas de conta e o cenário principal atomicamente após V2. Testar conflitos, edição do perfil, troca de senha e padrões de preferências.
 - [ ] Verificar a mudança de mês com fusos diferentes e confirmar que as datas financeiras gravadas permanecem iguais.
 
-- [ ] Executar a sequência inteira e inicializar novamente sem alterações no PostgreSQL real via Testcontainers.
+- [x] Executar a sequência inteira e inicializar novamente sem alterações no PostgreSQL real via Testcontainers.
 - [ ] Testar integração de duas contas, dois cenários e a mesma competência `2027-01`. Rejeitar vínculos inválidos no serviço e no banco.
 - [ ] Reproduzir os [saldos da planilha](regras-planilha.md) e as diferenças de corte. Gerar o mesmo ciclo duas vezes e conferir que não há lançamentos duplicados.
 - [ ] Validar os [aportes](objetivos.md), a simulação parcial, o fechamento, a reabertura auditada e a preservação do valor previsto.
