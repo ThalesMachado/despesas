@@ -1,6 +1,6 @@
 # Plano de implementação do banco
 
-A primeira entrega cobre **Flyway, PostgreSQL de teste, V1 e V2**. Ao final será possível gravar duas contas completas e seus cenários principais, verificar o isolamento e repetir a inicialização sem alterar os dados. Login HTTP e operações financeiras entram depois.
+A primeira entrega cobre **Flyway, PostgreSQL de teste, V1 e V2**. Os testes verificam como gravar duas contas completas e seus cenários principais, verificar o isolamento e repetir a inicialização sem alterar os dados. Login HTTP e operações financeiras entram depois.
 
 O [modelo de dados](banco-de-dados.md) define as colunas. Este plano organiza as dependências e os testes das 19 tabelas. Cada etapa pode ser revisada separadamente. Os nomes de arquivo abaixo são propostos para `src/main/resources/db/migration`.
 
@@ -11,11 +11,15 @@ O [modelo de dados](banco-de-dados.md) define as colunas. Este plano organiza as
 - [x] Configurar Flyway com suporte a PostgreSQL, sem baseline automático, mantendo Hibernate em `validate` conforme o [ADR 0003](adr/0003-migracoes.md).
 - [x] Executar `mvn clean verify` com Docker. Verificar a sessão UTC e a ausência de migrations pendentes. Em schema isolado, aplicar um script de teste e confirmar que a segunda execução preserva o registro sem reaplicar o script.
 
-A V1 em `src/test/resources/flyway-smoke` só existe no classpath de testes. A versão V1 do domínio permanece disponível para contas.
+A V1 em `src/test/resources/flyway-smoke` só existe no classpath de testes. A V1 do domínio está em `src/main/resources/db/migration`.
 
 ## Etapa 1 — Conta e isolamento
 
+As duas migrations estão implementadas. Os testes exercitam o PostgreSQL diretamente, sem endpoints ou serviço de provisionamento. O isolamento nesta etapa protege os vínculos entre cenários. A autorização das leituras por titular continua a cargo da futura API.
+
 ### V1__contas.sql
+
+O banco gera email_normalizado com `lower(btrim(email) COLLATE "C")`. Usar a mesma expressão no login e mapear a coluna como somente leitura. O serviço deverá validar o fuso IANA e atualizar os campos de auditoria e versão nas edições.
 
 Criar as cinco tabelas na ordem abaixo. Usar chaves internas BIGINT geradas para usuário e evento de login. Nas três tabelas mutáveis de conta, registrar created_at, updated_at e version. Não inserir credenciais ou usuário padrão na migration.
 
@@ -28,6 +32,8 @@ Criar as cinco tabelas na ordem abaixo. Usar chaves internas BIGINT geradas para
 | idempotencia | PK composta por usuario_id, operacao e chave | Permitir a mesma chave em contas diferentes e rejeitar repetição no mesmo escopo |
 
 ### V2__cenarios.sql
+
+A fotografia exige um objeto JSON com o campo numérico inteiro positivo `versao`. A aplicação validará o conteúdo correspondente a cada versão.
 
 - Criar cenario com FK para usuario, UUID único, unicidade de (usuario_id, id) e (usuario_id, nome). Ligar a origem pelo par (usuario_id, origem_id) e impedir autorreferência direta.
 - Exigir tipo PRINCIPAL ou SIMULACAO. Aplicar índice único parcial em usuario_id para PRINCIPAL. Exigir campos de cópia nulos no principal e preenchidos na simulação, com intervalo válido e base_inicial JSONB versionada.
