@@ -1,8 +1,15 @@
 # Registros de decisões de arquitetura (ADRs)
 
-- [0001 — Autenticação do frontend com JWT](0001-autenticacao-jwt.md) · Proposta
+Decisões aceitas para implementação. O código ainda será desenvolvido.
 
-- [0002 — Identificadores públicos e slugs mensais](0002-identificadores-publicos.md) · Proposta
+- [0001 — Autenticação do frontend com JWT](0001-autenticacao-jwt.md)
+- [0002 — Identificadores públicos e competência YYYY-MM](0002-identificadores-publicos.md)
+- [0003 — Migrações com Flyway](0003-migracoes.md)
+- [0004 — Previsão e realização financeira](0004-planejado-realizado.md)
+- [0005 — Recorrências e geração de ciclos](0005-recorrencias.md)
+- [0006 — Fechamento e histórico mensal](0006-fechamento.md)
+- [0007 — Simulações com base congelada](0007-simulacoes.md)
+- [0008 — Integridade e isolamento por titular](0008-isolamento.md)
 
 Crie um ADR quando uma escolha técnica tiver consequências duradouras ou for difícil de reverter. Registre o motivo enquanto as alternativas ainda estiverem claras.
 

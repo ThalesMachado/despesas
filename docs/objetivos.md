@@ -16,10 +16,10 @@ O objetivo **Viagem** custa R$ 5.000 e já tem R$ 1.200 guardados. Em janeiro, d
 
 Ao abrir o objetivo, a pessoa vê 43% da meta alcançada e consegue identificar os dois meses que contribuíram. No orçamento de janeiro, a linha **Investimentos · Viagem** mostra R$ 600 uma única vez. O relatório de consumo exclui esse valor.
 
-## Regras propostas para a primeira versão
+## Regras para a primeira versão
 
 - **Planejar.** Selecionar o mês e o objetivo. Informar um valor ou escolher usar todo o saldo livre positivo. Guardar o valor escolhido naquele momento. Permitir dividir a sobra entre objetivos e prever aportes em meses futuros.
-- **Confirmar.** Reservar reduz o disponível do mês. Confirmar soma ao objetivo sem descontar novamente do mês. Uma segunda confirmação do mesmo aporte não muda os saldos. A confirmação registra uma movimentação feita pela pessoa, sem executar transferência bancária.
+- **Confirmar.** Exigir ciclo ABERTO no cenário principal. Reservar reduz o disponível do mês. Confirmar soma ao objetivo sem descontar novamente do mês. Uma segunda confirmação do mesmo aporte não muda os saldos. A confirmação registra uma movimentação feita pela pessoa, sem executar transferência bancária.
 - **Rever.** Cancelar um aporte planejado devolve o valor ao mês e retira a previsão do objetivo. Se uma nova conta tornar o mês negativo, mostrar o déficit e permitir rever o plano. Não reduzir investimentos confirmados automaticamente.
 - **Separar destinos.** Uma transferência para o próximo mês financia outro orçamento. Uma provisão cobre uma despesa esperada. Um aporte acumula dinheiro em um objetivo. Ao calcular a sobra, descontar cada destinação uma única vez.
 - **Simular.** Alterar o plano em uma simulação afeta apenas sua projeção. Não somar a simulação ao cenário principal.
@@ -27,7 +27,7 @@ Ao abrir o objetivo, a pessoa vê 43% da meta alcançada e consegue identificar 
 ## Cálculos por objetivo
 
 - Saldo atual = saldo inicial + aportes confirmados no cenário principal.
-- Saldo projetado até o mês = saldo inicial + aportes ativos do cenário consultado até aquela competência. Contar planejados e confirmados uma vez cada. Para uma simulação parcial, incluir o saldo real acumulado antes do primeiro ciclo simulado.
+- Saldo projetado até o mês = saldo inicial + aportes ativos do cenário consultado até aquela competência. Contar planejados e confirmados uma vez cada. Em simulações, substituir o saldo inicial pela abertura congelada do objetivo, que já inclui o histórico anterior. Somar somente os aportes ativos simulados. Ver [ADR 0007](adr/0007-simulacoes.md).
 - Falta investir = maior valor entre zero e a diferença entre alvo e saldo atual.
 - Progresso = saldo atual dividido pelo alvo, em percentual.
 
@@ -39,7 +39,7 @@ A **data alvo** é opcional e pode ser alterada ou removida. Sem prazo, mostrar 
 
 ### Cálculo no cenário principal
 
-1. Usar a data da consulta e contar os meses de calendário, incluindo o atual e o do prazo. Meses = 12 × (ano alvo − ano atual) + mês alvo − mês atual + 1. A proposta pressupõe que ainda seja possível aportar hoje, mesmo se já houve outro aporte no mês.
+1. Usar a data da consulta no fuso da conta e contar os meses de calendário, incluindo o atual e o do prazo. Meses = 12 × (ano alvo − ano atual) + mês alvo − mês atual + 1. O cálculo pressupõe que ainda seja possível aportar hoje, mesmo se já houve outro aporte no mês.
 2. Dividir o valor que falta investir pelos meses restantes para obter a referência mensal. Não presumir rendimentos.
 3. Para mostrar quanto ainda falta **programar**, descontar do valor faltante apenas aportes PLANEJADOS com data prevista entre hoje e a data alvo, inclusive. Sem data prevista, considerar o último dia do mês de competência. Sinalizar planos vencidos ou sem data que fiquem fora da janela para revisão. Confirmados já compõem o saldo atual e cancelados não entram.
 4. Dividir o restante, com piso zero, pelo mesmo número de meses. Arredondar para cima em centavos e limitar cada parcela ao valor ainda necessário. Para R$ 100 em três meses, sugerir R$ 33,34, R$ 33,34 e R$ 33,32.

@@ -1,6 +1,6 @@
 # 0001 — Autenticação do frontend com JWT
 
-2026-12-27 · Proposta em revisão
+2026-12-27 · Aceita
 
 ## Contexto
 
@@ -12,7 +12,7 @@ O primeiro uso é pessoal. Um frontend web precisa consultar e alterar dados fin
 - JWT de curta duração no cabeçalho Authorization. Permite validar cada chamada sem sessão HTTP e atende ao fluxo solicitado. O navegador precisa proteger o token e a saída local não revoga cópias.
 - Provedor externo via OpenID Connect. Pode assumir login, recuperação de conta e segundo fator. Introduz uma integração adicional.
 
-## Decisão proposta
+## Decisão
 
 Começar com login local por e-mail e senha, uma conta provisionada de forma privada e JWT de acesso por 15 minutos. Prazo configurável e absoluto. A atividade não prolonga a validade. Pedir novo login ao expirar. Sem renovação automática, cadastro público ou papéis administrativos na primeira versão.
 

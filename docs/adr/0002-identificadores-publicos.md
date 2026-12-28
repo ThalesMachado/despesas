@@ -1,6 +1,6 @@
-# 0002 — Identificadores públicos e slugs mensais
+# 0002 — Identificadores públicos e competência YYYY-MM
 
-2026-12-27 · Proposta em revisão
+2026-12-27 · Aceita
 
 ## Contexto
 
@@ -12,7 +12,7 @@ A API precisa apresentar endereços legíveis para o planejamento mensal sem exp
 - UUIDv4 aleatório não codifica o horário da criação. Ocupa mais espaço que um bigint e exige índice próprio.
 - Um slug formado pelo nome de um objetivo ou despesa expõe informações no histórico e nos logs, pode colidir e muda quando o nome é editado. O mês do salário já tem uma referência estável.
 
-## Decisão proposta
+## Decisão
 
 Manter as chaves bigint e as relações atuais no PostgreSQL. Gerar UUIDv4 com gerador seguro no servidor, imutável e único por tabela, para os recursos endereçáveis sem chave natural pública. Usar o tipo uuid no banco e texto canônico no contrato HTTP. Não derivar o UUID do bigint.
 
@@ -20,17 +20,18 @@ Manter as chaves bigint e as relações atuais no PostgreSQL. Gerar UUIDv4 com g
 |---|---|
 | Conta | JWT sub = usuario.public_id. GET /api/v1/auth/me identifica a conta atual. Não criar uma rota de consulta de usuários. |
 | Cenário, cartão, categoria, objetivo | public_id, inclusive quando o nome mudar |
-| Entrada, despesa, parcela agrupada em parcelamento, transferência, provisão, aporte | public_id do recurso solicitado |
-| Ciclo | Slug derivado da competência dentro do cenário |
+| Recorrência, entrada, despesa, parcelamento, transferência, provisão, aporte | public_id do recurso solicitado |
+| Ciclo | Competência YYYY-MM dentro do cenário |
 | Janela do cartão | Caminho do ciclo e UUID público do cartão |
 
 ### Resolução de ciclos
 
-- `GET /api/v1/ciclos/janeiro-2027/resumo` consulta o cenário PRINCIPAL do titular autenticado.
-- `GET /api/v1/cenarios/550e8400-e29b-41d4-a716-446655440000/ciclos/janeiro-2027/resumo` consulta o cenário indicado da mesma conta. Se ele não existir ou pertencer a outra conta, retornar 404 sem recorrer ao principal.
-- Usar o mesmo padrão nas demais operações de ciclo. Em transferências, o destino é outro slug no mesmo cenário. Quando uma referência de ciclo for necessária fora desse contexto, enviar o par cenarioPublicId e cicloSlug.
-- Traduzir o slug para o primeiro dia da competência, independentemente da virada ou da data de compra. Usar uma lista fixa de janeiro, fevereiro, marco, abril, maio, junho, julho, agosto, setembro, outubro, novembro e dezembro, seguida de hífen e ano de quatro dígitos de 0001 a 9999. Sem acentos ou maiúsculas. Exibir “Março” na interface e usar `marco-2027` na URL.
-- Gerar o slug na leitura. A unicidade de (cenario_id, competencia) evita duplicação. Manter a competência imutável após criar o ciclo. Slug ou UUID inválido, inclusive chave numérica, retorna 400. Referência válida sem recurso acessível retorna 404.
+- `GET /api/v1/ciclos/2027-01/resumo` consulta o cenário PRINCIPAL do titular autenticado.
+- `GET /api/v1/cenarios/550e8400-e29b-41d4-a716-446655440000/ciclos/2027-01/resumo` consulta o cenário indicado da mesma conta. Se ele não existir ou pertencer a outra conta, retornar 404 sem recorrer ao principal.
+- Usar `competencia` em caminhos e JSON. Fora do contexto de um cenário, enviar também `cenarioPublicId`. Transferências usam a competência de destino no mesmo cenário.
+- Validar sete caracteres, quatro dígitos para ano de 0001 a 9999, hífen e mês de 01 a 12. Usar YearMonth.parse no Java 17. YYYY-MM é a notação do contrato. No DateTimeFormatter o padrão correto é `uuuu-MM`, pois Y representa o ano da semana.
+- Persistir o primeiro dia do mês em DATE, imutável e único por cenário. O mês do salário independe da data de compra. A interface localiza o nome do mês. Um segmento único ordena cronologicamente e dispensa dicionários e hierarquias de ano e mês.
+- Para listas, aceitar `GET /api/v1/ciclos?de=2027-01&ate=2027-12` com limites inclusivos. Intervalo invertido, formato inválido ou chave interna em parâmetro público retorna 400. Referência válida sem recurso acessível retorna 404.
 
 ### Autorização e privacidade
 
@@ -40,10 +41,10 @@ Usar DTOs explícitos. Nunca expor PKs ou FKs internas no JWT, JSON, URLs, cabe�
 
 ## Consequências e testes
 
-- Duas contas consultam o mesmo slug e recebem seus próprios resultados. O cenário principal e uma simulação permanecem separados.
-- Um UUID válido de outra conta retorna 404, inclusive em um vínculo no corpo. Uma requisição sem token recebe 401 antes da resolução do slug.
-- Verificar os doze meses nos dois sentidos e rejeitar `13`, `março-2027` e `janeiro-27`. Renomear um objetivo preserva seu endereço.
-- Validar que o JSON de resposta, os erros e o token não incluem identificadores internos. A proposta oculta chaves internas, sem criptografar saldos ou tornar o JWT confidencial.
+- Duas contas consultam a mesma competência e recebem seus próprios resultados. O cenário principal e uma simulação permanecem separados.
+- Um UUID válido de outra conta retorna 404, inclusive em um vínculo no corpo. Uma requisição sem token recebe 401 antes da resolução da competência.
+- Testar os doze meses, dezembro seguido de janeiro e rejeitar `2027-1`, `2027-13`, `0000-01` e nomes de meses.
+- Validar que o JSON de resposta, os erros e o token não incluem identificadores internos. O contrato oculta chaves internas, sem criptografar saldos ou tornar o JWT confidencial.
 
 ## Referências
 

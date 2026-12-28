@@ -2,7 +2,7 @@
 
 A pergunta central é quanto do salário ainda está livre depois de cobrir compromissos e separar dinheiro para as semanas restantes. A data da compra, a virada da fatura e o mês do salário têm funções diferentes.
 
-Este levantamento descreve a planilha observada. O [modelo de dados](banco-de-dados.md) é uma proposta para implementar essas regras. Os exemplos monetários deste documento são fictícios.
+Este levantamento descreve a planilha observada. O [modelo de dados](banco-de-dados.md) orienta a implementação de essas regras. Os exemplos monetários deste documento são fictícios.
 
 ## Onde os dados entram
 
@@ -97,7 +97,7 @@ A simulação combina dois meses. Os valores líquidos de salário e férias sã
 
 - [x] Recalcular B4, B5 e B6 nas três abas e comparar com os resultados da planilha.
 - [x] Conferir que as duas compras do Unique explicam o total de novos lançamentos de janeiro e só uma reduz a reserva. Fevereiro e a simulação ainda não têm compras locais preenchidas.
-- [ ] Preservar a competência atribuída nas exceções e decidir como registrar o motivo de ajustes futuros.
+- [ ] Conferir competência e motivo dos ajustes manuais na importação.
 - [ ] Conferir linhas sem data, com cartão desconhecido ou com virada diferente da aba. B22 sozinho não detecta todas essas situações.
-- [ ] Validar as datas de parcelas indicadas em A4 e decidir como tratar provisões ao receber o gasto definitivo.
-- [ ] Definir se a projeção inicial será preservada separadamente do orçamento atualizado.
+- [ ] Validar as datas de parcelas indicadas em A4 e reconciliar provisões manuais antes da baixa automática.
+- [ ] Comparar a projeção inicial preservada com a simulação editada conforme o [ADR 0007](adr/0007-simulacoes.md).

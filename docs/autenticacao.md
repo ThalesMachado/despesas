@@ -1,6 +1,6 @@
 # Login e autorização da API
 
-Proposta para revisão no [ADR 0001](adr/0001-autenticacao-jwt.md). As rotas abaixo ainda não estão implementadas.
+Contrato definido no [ADR 0001](adr/0001-autenticacao-jwt.md). As rotas abaixo ainda não estão implementadas.
 
 ## Contrato com o frontend
 
@@ -26,7 +26,7 @@ sequenceDiagram
 1. Em HTTPS, enviar JSON com `email` e `senha` para o login, sem Bearer. Responder com `Cache-Control: no-store` e JSON contendo `access_token`, `token_type` igual a `Bearer` e `expires_in` em segundos (900 inicialmente). Erros de credenciais retornam 401 genérico. Limitar tentativas por conta e IP, com 429 quando excedido.
 2. Guardar o token apenas em memória e enviar `Authorization: Bearer <token>` nas chamadas à origem da API. Nunca colocar em URL, logs ou armazenamento persistente do navegador.
 3. Ao expirar ou receber 401 em chamada protegida, limpar token e dados financeiros em cache, preservar apenas a rota de retorno e solicitar login. Não repetir gravações automaticamente. Em 403, manter a sessão e informar acesso negado.
-4. Sair limpa o estado local. Sem refresh token ou endpoint de logout nesta proposta. Nenhuma dessas ações invalida uma cópia já emitida.
+4. Sair limpa o estado local. Sem refresh token ou endpoint de logout na primeira versão. Nenhuma dessas ações invalida uma cópia já emitida.
 
 ## Middleware no Spring
 
@@ -41,31 +41,45 @@ Adicionar os starters Spring Boot Security e OAuth2 Resource Server e a dependê
 
 ## Matriz de rotas
 
-Prefixo comum `/api/v1`. Somente a primeira linha é pública. Cada expressão entre chaves com alternativas representa uma rota por recurso. Os parâmetros publicId, cartaoPublicId e cenarioPublicId são UUIDv4. O parâmetro mesAno é o slug da competência. Toda rota iniciada por `/ciclos` também aceita o prefixo `/cenarios/{cenarioPublicId}` com a mesma política. Sem esse prefixo, usar o cenário principal do titular. Ver [ADR 0002](adr/0002-identificadores-publicos.md).
+Prefixo comum `/api/v1`. Somente a primeira linha é pública. Cada expressão entre chaves com alternativas representa uma rota por recurso. Os parâmetros publicId, cartaoPublicId e cenarioPublicId são UUIDv4. O parâmetro competencia segue YYYY-MM. Toda rota iniciada por `/ciclos` também aceita o prefixo `/cenarios/{cenarioPublicId}` com a mesma política. Sem esse prefixo, usar o cenário principal do titular. Ver [ADR 0002](adr/0002-identificadores-publicos.md).
 
-Exemplo de consulta autenticada do resumo mensal — `GET /api/v1/ciclos/janeiro-2027/resumo`.
+Exemplo de consulta autenticada do resumo mensal — `GET /api/v1/ciclos/2027-01/resumo`.
 
 | Método | Caminho | Regra |
 |---|---|---|
 | POST | `/auth/login` | Público, com limite de tentativas |
 | GET | `/auth/me` | Própria conta, sem hash |
-| GET, POST | `/{cenarios,cartoes,categorias,objetivos}` | Listar ou criar para o titular |
-| GET, PATCH, DELETE | `/{cenarios,cartoes,categorias,objetivos}/{publicId}` | Próprio recurso, preservar cenário principal e cadastros em uso |
+| GET | `/cenarios` | Listar cenários próprios |
+| GET, POST | `/{cartoes,categorias,objetivos}` | Listar ou criar para o titular |
+| GET, PATCH | `/{cenarios,cartoes,categorias,objetivos}/{publicId}` | Próprio recurso, preservar cenário principal e cadastros em uso |
+| GET, POST | `/recorrencias` | Principal ou cenário explícito, com o mesmo prefixo opcional de ciclos |
+| GET, PATCH | `/recorrencias/{publicId}` | Editar ou desativar a regra própria para gerações futuras |
 | GET, POST | `/ciclos` | Cenário próprio |
 | POST | `/cenarios/{cenarioPublicId}/simulacoes` | Copiar apenas dados próprios |
-| GET, PATCH | `/ciclos/{mesAno}` | Ciclo próprio |
-| GET | `/ciclos/{mesAno}/{resumo,semanas,faturas}` | Agregados do ciclo próprio |
-| GET, POST | `/ciclos/{mesAno}/{entradas,despesas,provisoes,parcelamentos,transferencias,aportes}` | Validar ciclo e cada referência |
-| GET, PATCH, DELETE | `/{entradas,despesas,provisoes,parcelamentos}/{publicId}` | Titular via ciclo ou primeiro ciclo, preservar histórico |
+| GET, PATCH | `/ciclos/{competencia}` | Ciclo próprio |
+| GET | `/ciclos/{competencia}/{resumo,semanas,faturas}` | Agregados do ciclo próprio |
+| GET, POST | `/ciclos/{competencia}/{entradas,despesas,provisoes,parcelamentos,transferencias,aportes}` | Validar ciclo e cada referência |
+| GET, PATCH | `/{entradas,despesas,provisoes,parcelamentos}/{publicId}` | Titular via ciclo ou primeiro ciclo, preservar histórico |
 | GET | `/transferencias/{publicId}` | Ambos os ciclos do titular no mesmo cenário |
-| GET, PUT | `/ciclos/{mesAno}/janelas/{cartaoPublicId}` | Ciclo e cartão do titular |
+| GET, PUT | `/ciclos/{competencia}/janelas/{cartaoPublicId}` | Ciclo e cartão do titular |
 | GET | `/objetivos/{publicId}/{projecao,aportes}` | Meta própria, incluindo cálculo mensal por prazo |
 | GET | `/aportes/{publicId}` | Ciclo e objetivo próprios |
 | POST | `/aportes/{publicId}/{confirmar,cancelar}` | Apenas planejados. Confirmar somente no cenário principal |
+| POST | `/ciclos/{competencia}/{abrir,fechar,reabrir}` | Aplicar [transições e auditoria](adr/0006-fechamento.md) |
+| POST | `/{entradas,despesas}/{publicId}/realizar` | Apenas previsões próprias em ciclo aberto do principal |
+| POST | `/{entradas,despesas,provisoes,parcelamentos,transferencias}/{publicId}/cancelar` | Preservar histórico e validar todos os ciclos afetados |
+
+### Regras dos comandos
+
+- `GET /api/v1/ciclos?de=2027-01&ate=2027-12` filtra o intervalo inclusivo. Criar o ciclo com competência imutável e gerar previsões das regras ativas. Ao transferir, informar `competenciaDestino` no mesmo formato e cenário.
+- Criar cenários simulados exclusivamente por POST de simulação com `de` e `ate`. O cenário principal nasce com a conta. Alterações em um cenário não mudam o tipo ou a origem.
+- Na consulta de projeção e aportes por objetivo, aceitar `?cenarioPublicId={uuid}`. Omitir para o principal. Validar titularidade e limitar o resultado à janela da simulação quando selecionada.
+- Exigir `Idempotency-Key` nos POST de domínio. Repetir a mesma operação com a mesma chave e conteúdo devolve o resultado anterior após verificar titularidade. Mudança de conteúdo com a mesma chave retorna 409. Uma nova tentativa de confirmação com outra chave respeita o estado atual. Em edição concorrente, rejeitar versão desatualizada com 409.
+- Não expor DELETE financeiro. Permitir apenas ajustes de previsões editáveis. Não alterar recursos de ciclo fechado por rotas indiretas.
 
 Nenhum acesso público implícito a Swagger, Actuator, console H2 ou novas rotas. A interface pode ocultar ações, mas a API valida cada operação. Conflitos de estado em recurso próprio retornam 409.
 
-## Testes de aceitação propostos
+## Testes de aceitação
 
 - Login correto emite token. Conta inexistente e senha errada produzem a mesma resposta. Nenhum segredo aparece nos logs.
 - Testar com token assinado de teste e relógio controlado antes e no instante de expiração. Rejeitar assinatura inválida, emissor ou audiência incorretos e ausência de exp com 401 e desafio Bearer nas rotas protegidas.

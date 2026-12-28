@@ -2,7 +2,7 @@
 
 ## Ponto de partida
 
-O backend usa Kotlin, Spring Boot e Spring Data JPA. A conexão com PostgreSQL está configurada e há um teste de inicialização com H2. Ainda não há endpoints de despesas.
+O backend usa Kotlin, Spring Boot e Spring Data JPA. A conexão com PostgreSQL está configurada e há um teste de inicialização com H2. Os [oito ADRs](adr/README.md) registram as decisões aceitas. A implementação das migrations e da API ainda não começou.
 
 ## Objetivo da primeira versão
 
@@ -10,30 +10,38 @@ Planejar cada mês pelo salário que vai pagar as contas, acompanhar o que ainda
 
 ## Fluxo mensal
 
-1. Abrir o ciclo atual ou futuro e informar receitas previstas, contas, parcelas, provisões e orçamento semanal.
+1. Criar o ciclo atual ou futuro com suas recorrências e informar receitas previstas, contas, parcelas, provisões e orçamento semanal.
 2. Conferir o saldo livre e ajustar o plano conforme entram compras ou mudam as previsões.
 3. Criar ou escolher um objetivo pelo nome, valor alvo, saldo já acumulado e data alvo opcional. Com prazo, consultar quanto investir por mês e comparar com a sobra disponível.
 4. Destinar parte ou toda a sobra a um ou mais objetivos. Mostrar cada aporte como saída na seção **Investimentos** do mês.
-5. Confirmar o que foi investido e consultar o progresso por objetivo e por mês de origem.
+5. No ciclo aberto, confirmar o que foi investido e consultar o progresso por objetivo e por mês de origem.
+6. Conferir o previsto e o realizado, decidir o destino da sobra e fechar o mês.
 
-## Próximos passos
+## Ordem das migrações
 
-- [ ] Validar os [identificadores públicos e slugs mensais](adr/0002-identificadores-publicos.md) com dois titulares e dois cenários.
+Após a revisão da PR de documentação, iniciar a implementação em `feat/database-migrations`. Seguir o [ADR 0003](adr/0003-migracoes.md) e o [modelo de dados](banco-de-dados.md). Criar índices e restrições junto às tabelas correspondentes.
 
-- [ ] Revisar o [ADR 0001](adr/0001-autenticacao-jwt.md) e testar a [matriz de rotas](autenticacao.md) com duas contas antes de expor dados financeiros.
+| Versão | Conteúdo |
+|---|---|
+| V1 | Usuários e registro técnico de idempotência |
+| V2 | Cenários, origem de simulação e unicidade do principal por conta |
+| V3 | Categorias |
+| V4 | Cartões e padrão de virada |
+| V5 | Ciclos e eventos de transição |
+| V6 | Janelas de cartão |
+| V7 | Recorrências |
+| V8 | Parcelamentos |
+| V9 | Provisões |
+| V10 | Entradas |
+| V11 | Despesas |
+| V12 | Transferências |
+| V13 | Objetivos |
+| V14 | Aportes |
 
-- [ ] Validar o [exemplo de planejamento e aportes](objetivos.md) e as regras de confirmação.
-- [ ] Reproduzir os saldos da planilha em meses sem aportes.
-- [ ] Testar o fluxo completo em dois meses, incluindo simulações e cancelamentos.
-- [ ] Preparar as migrações e implementar o planejamento mensal antes dos relatórios.
+## Critérios de validação
 
-## Acompanhamento
-
-Atualize a lista conforme o escopo evoluir. Quando uma decisão de arquitetura afetar o plano, inclua no item correspondente um link para o [registro da decisão](adr/README.md).
-
-## Banco de dados
-
-- [Modelo proposto a partir da planilha de 2027](banco-de-dados.md)
-- [ ] Resolver as questões do modelo e validar os cálculos antes das migrações.
-
-- [Regras observadas na planilha e conferências para a migração](regras-planilha.md)
+- [ ] Executar a sequência inteira e inicializar novamente sem alterações no PostgreSQL real via Testcontainers.
+- [ ] Testar integração de duas contas, dois cenários e a mesma competência `2027-01`. Rejeitar vínculos inválidos no serviço e no banco.
+- [ ] Reproduzir os [saldos da planilha](regras-planilha.md) e as diferenças de corte. Gerar o mesmo ciclo duas vezes e conferir que não há lançamentos duplicados.
+- [ ] Validar os [aportes](objetivos.md), a simulação parcial, o fechamento, a reabertura auditada e a preservação do valor previsto.
+- [ ] Testar a [matriz de rotas](autenticacao.md) antes de expor dados financeiros.
