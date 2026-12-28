@@ -18,6 +18,8 @@ Planejar cada mês pelo salário que vai pagar as contas, acompanhar o que ainda
 
 ## Próximos passos
 
+- [ ] Validar os [identificadores públicos e slugs mensais](adr/0002-identificadores-publicos.md) com dois titulares e dois cenários.
+
 - [ ] Revisar o [ADR 0001](adr/0001-autenticacao-jwt.md) e testar a [matriz de rotas](autenticacao.md) com duas contas antes de expor dados financeiros.
 
 - [ ] Validar o [exemplo de planejamento e aportes](objetivos.md) e as regras de confirmação.

@@ -27,6 +27,7 @@ erDiagram
     USUARIO ||--o{ OBJETIVO : possui
     USUARIO {
         bigint id PK
+        uuid public_id UK
         text email_normalizado UK
         text senha_hash
     }
@@ -50,6 +51,7 @@ erDiagram
 
     OBJETIVO {
         bigint id PK
+        uuid public_id UK
         bigint usuario_id FK
         text nome
         numeric valor_alvo
@@ -58,6 +60,7 @@ erDiagram
     }
     APORTE {
         bigint id PK
+        uuid public_id UK
         bigint ciclo_id FK
         bigint objetivo_id FK
         numeric valor
@@ -67,6 +70,7 @@ erDiagram
     }
     CENARIO {
         bigint id PK
+        uuid public_id UK
         bigint usuario_id FK
         text nome
         text tipo
@@ -81,18 +85,21 @@ erDiagram
     }
     ENTRADA {
         bigint id PK
+        uuid public_id UK
         bigint ciclo_id FK
         text descricao
         numeric valor
     }
     TRANSFERENCIA {
         bigint id PK
+        uuid public_id UK
         bigint origem_id FK
         bigint destino_id FK
         numeric valor
     }
     CARTAO {
         bigint id PK
+        uuid public_id UK
         bigint usuario_id FK
         text nome
         text grupo_relatorio
@@ -105,11 +112,13 @@ erDiagram
     }
     CATEGORIA {
         bigint id PK
+        uuid public_id UK
         bigint usuario_id FK
         text nome
     }
     DESPESA {
         bigint id PK
+        uuid public_id UK
         bigint ciclo_id FK
         bigint categoria_id FK
         bigint cartao_id FK
@@ -125,6 +134,7 @@ erDiagram
     }
     PARCELAMENTO {
         bigint id PK
+        uuid public_id UK
         bigint cartao_id FK
         bigint primeiro_ciclo_id FK
         text descricao
@@ -133,6 +143,7 @@ erDiagram
     }
     PROVISAO {
         bigint id PK
+        uuid public_id UK
         bigint ciclo_id FK
         text descricao
         numeric valor
@@ -140,6 +151,8 @@ erDiagram
 ```
 
 ## Regras para as migrações
+
+- **Identificadores externos.** Conforme o [ADR 0002](adr/0002-identificadores-publicos.md), manter bigint interno e adicionar public_id UUIDv4 obrigatório, único e imutável nas entidades indicadas. O ciclo usa a competência no contexto do cenário. A janela usa ciclo e cartão. Nenhum dos dois precisa armazenar slug.
 
 - **Titularidade.** Criar USUARIO antes dos cadastros. Em cenário, categoria e cartão, tornar o nome único por usuario_id. Objetivos também pertencem ao titular. Demais entidades herdam a conta pelo ciclo. Validar vínculos cruzados e consultas conforme a [política da API](autenticacao.md).
 

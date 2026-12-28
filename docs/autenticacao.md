@@ -34,32 +34,34 @@ Adicionar os starters Spring Boot Security e OAuth2 Resource Server e a dependê
 
 1. **Origem.** Preferir mesma origem. Se o frontend estiver separado, processar CORS antes da autenticação. Permitir apenas origens explícitas por ambiente, métodos mapeados e cabeçalhos Authorization e Content-Type. Responder ao preflight permitido sem JWT. CORS não concede acesso aos dados.
 2. **Login.** Usar AuthenticationManager com DaoAuthenticationProvider, UserDetailsService e PasswordEncoder adaptativo. Persistir apenas o hash da senha. Provisionar a conta inicial fora da API pública, sem senha padrão no repositório.
-3. **Emissão.** Assinar com JwtEncoder usando RS256 e chave privada externa ao código. Exigir emissor (iss), audiência da API (aud), identificador estável da conta (sub), emissão (iat) e expiração (exp). Não incluir informações financeiras. Separar chaves por ambiente.
+3. **Emissão.** Assinar com JwtEncoder usando RS256 e chave privada externa ao código. Exigir emissor (iss), audiência da API (aud), UUID público da conta (sub), emissão (iat) e expiração (exp). Não incluir informações financeiras. Separar chaves por ambiente.
 4. **Validação.** Usar oauth2ResourceServer com JWT, BearerTokenAuthenticationFilter e JwtDecoder. Fixar algoritmo e chave pública confiável. Configurar validadores para exigir as claims acima, conferir emissor, audiência, validade temporal e nbf quando presente. Rejeitar exp ausente ou atingida, com relógios sincronizados e tolerância configurada explicitamente. Extrair o titular do sub validado no SecurityContext.
 5. **Política HTTP.** Usar STATELESS, sem formLogin, HTTP Basic ou sessão de navegador. Desabilitar CSRF somente na API que aceita exclusivamente Bearer explícito e não usa credenciais automáticas. Reavaliar antes de introduzir cookies. Aplicar regras por método e caminho, terminando em anyRequest().denyAll(). Retornar JSON, sem redirecionar ao login.
 6. **Titularidade.** No serviço e no repositório, restringir pelo titular em toda leitura e gravação, inclusive somas, projeções e cópia de cenários. Nunca aceitar usuario_id do cliente. Recurso inexistente ou de terceiro retorna 404. Em operações com vários IDs, validar todos na mesma transação antes de gravar.
 
 ## Matriz de rotas
 
-Prefixo comum `/api/v1`. Somente a primeira linha é pública. Cada expressão entre chaves com alternativas representa uma rota por recurso. Os identificadores são parâmetros de caminho.
+Prefixo comum `/api/v1`. Somente a primeira linha é pública. Cada expressão entre chaves com alternativas representa uma rota por recurso. Os parâmetros publicId, cartaoPublicId e cenarioPublicId são UUIDv4. O parâmetro mesAno é o slug da competência. Toda rota iniciada por `/ciclos` também aceita o prefixo `/cenarios/{cenarioPublicId}` com a mesma política. Sem esse prefixo, usar o cenário principal do titular. Ver [ADR 0002](adr/0002-identificadores-publicos.md).
+
+Exemplo de consulta autenticada do resumo mensal — `GET /api/v1/ciclos/janeiro-2027/resumo`.
 
 | Método | Caminho | Regra |
 |---|---|---|
 | POST | `/auth/login` | Público, com limite de tentativas |
 | GET | `/auth/me` | Própria conta, sem hash |
 | GET, POST | `/{cenarios,cartoes,categorias,objetivos}` | Listar ou criar para o titular |
-| GET, PATCH, DELETE | `/{cenarios,cartoes,categorias,objetivos}/{id}` | Próprio recurso, preservar cenário principal e cadastros em uso |
-| GET, POST | `/cenarios/{id}/ciclos` | Cenário próprio |
-| POST | `/cenarios/{id}/simulacoes` | Copiar apenas dados próprios |
-| GET, PATCH | `/ciclos/{id}` | Ciclo próprio |
-| GET | `/ciclos/{id}/{resumo,semanas,faturas}` | Agregados do ciclo próprio |
-| GET, POST | `/ciclos/{id}/{entradas,despesas,provisoes,parcelamentos,transferencias,aportes}` | Validar ciclo e cada referência |
-| GET, PATCH, DELETE | `/{entradas,despesas,provisoes,parcelamentos}/{id}` | Titular via ciclo ou primeiro ciclo, preservar histórico |
-| GET | `/transferencias/{id}` | Ambos os ciclos do titular no mesmo cenário |
-| GET, PUT | `/ciclos/{id}/janelas/{cartaoId}` | Ciclo e cartão do titular |
-| GET | `/objetivos/{id}/{projecao,aportes}` | Meta própria, incluindo cálculo mensal por prazo |
-| GET | `/aportes/{id}` | Ciclo e objetivo próprios |
-| POST | `/aportes/{id}/{confirmar,cancelar}` | Apenas planejados. Confirmar somente no cenário principal |
+| GET, PATCH, DELETE | `/{cenarios,cartoes,categorias,objetivos}/{publicId}` | Próprio recurso, preservar cenário principal e cadastros em uso |
+| GET, POST | `/ciclos` | Cenário próprio |
+| POST | `/cenarios/{cenarioPublicId}/simulacoes` | Copiar apenas dados próprios |
+| GET, PATCH | `/ciclos/{mesAno}` | Ciclo próprio |
+| GET | `/ciclos/{mesAno}/{resumo,semanas,faturas}` | Agregados do ciclo próprio |
+| GET, POST | `/ciclos/{mesAno}/{entradas,despesas,provisoes,parcelamentos,transferencias,aportes}` | Validar ciclo e cada referência |
+| GET, PATCH, DELETE | `/{entradas,despesas,provisoes,parcelamentos}/{publicId}` | Titular via ciclo ou primeiro ciclo, preservar histórico |
+| GET | `/transferencias/{publicId}` | Ambos os ciclos do titular no mesmo cenário |
+| GET, PUT | `/ciclos/{mesAno}/janelas/{cartaoPublicId}` | Ciclo e cartão do titular |
+| GET | `/objetivos/{publicId}/{projecao,aportes}` | Meta própria, incluindo cálculo mensal por prazo |
+| GET | `/aportes/{publicId}` | Ciclo e objetivo próprios |
+| POST | `/aportes/{publicId}/{confirmar,cancelar}` | Apenas planejados. Confirmar somente no cenário principal |
 
 Nenhum acesso público implícito a Swagger, Actuator, console H2 ou novas rotas. A interface pode ocultar ações, mas a API valida cada operação. Conflitos de estado em recurso próprio retornam 409.
 
