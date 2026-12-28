@@ -43,6 +43,7 @@ erDiagram
         bigint id PK
         text nome
         numeric valor_alvo
+        date data_alvo "opcional"
         numeric saldo_inicial
     }
     APORTE {
@@ -51,6 +52,7 @@ erDiagram
         bigint objetivo_id FK
         numeric valor
         text estado
+        date previsto_para "opcional"
         date confirmado_em
     }
     CENARIO {
@@ -139,6 +141,7 @@ erDiagram
 
 Extensão da planilha descrita em [Planejamento de objetivos](objetivos.md). O objetivo atravessa ciclos. O aporte associa o valor a um ciclo e a um objetivo. Exibir o aporte como saída de investimento sem inserir uma segunda linha em DESPESA.
 
+- `objetivo.data_alvo` e `aporte.previsto_para` são datas opcionais. A segunda permite verificar se o dinheiro estará disponível antes de um prazo no meio do mês. Sem data prevista, usar o último dia da competência como estimativa conservadora. Calcular a [sugestão mensal](objetivos.md#quanto-investir-por-mês) na consulta, sem persistir o resultado.
 - Nome obrigatório e não vazio, alvo positivo, saldo inicial não negativo. O saldo inicial registra apenas o acumulado anterior ao histórico de aportes. Calcular o saldo atual a partir dos aportes confirmados do cenário principal.
 - Valor do aporte positivo. Estados PLANEJADO, CONFIRMADO e CANCELADO. A data confirmado_em é obrigatória apenas para CONFIRMADO e nula nos demais estados. Confirmar atualiza o registro existente.
 - Permitir vários aportes por ciclo e objetivo. Indexar por (ciclo_id, estado) e (objetivo_id, estado). Ao reservar um valor, bloquear o ciclo e recalcular a disponibilidade na mesma transação. Ao confirmar, validar o estado anterior e o cenário principal.

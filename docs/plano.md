@@ -12,7 +12,7 @@ Planejar cada mês pelo salário que vai pagar as contas, acompanhar o que ainda
 
 1. Abrir o ciclo atual ou futuro e informar receitas previstas, contas, parcelas, provisões e orçamento semanal.
 2. Conferir o saldo livre e ajustar o plano conforme entram compras ou mudam as previsões.
-3. Criar ou escolher um objetivo pelo nome, valor alvo e saldo já acumulado.
+3. Criar ou escolher um objetivo pelo nome, valor alvo, saldo já acumulado e data alvo opcional. Com prazo, consultar quanto investir por mês e comparar com a sobra disponível.
 4. Destinar parte ou toda a sobra a um ou mais objetivos. Mostrar cada aporte como saída na seção **Investimentos** do mês.
 5. Confirmar o que foi investido e consultar o progresso por objetivo e por mês de origem.
 
