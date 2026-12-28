@@ -49,4 +49,29 @@ class DespesasApplicationTests @Autowired constructor(
         smoke.validate()
         assertThat(jdbc.queryForObject("SELECT id FROM flyway_smoke.marcador", Int::class.java)).isEqualTo(1)
     }
+
+    @Test
+    fun `upgrade de V6 para V12 preserva o calendario e permite lancamentos`() {
+        fun migrar(versao: String) = Flyway.configure().dataSource(dataSource)
+            .schemas("upgrade_orcamento").target(versao).load().migrate().migrationsExecuted
+
+        assertThat(migrar("6")).isEqualTo(6)
+        jdbc.update("INSERT INTO upgrade_orcamento.usuario (nome) VALUES ('Teste')")
+        jdbc.update("INSERT INTO upgrade_orcamento.cenario (usuario_id, nome, tipo) SELECT id, 'A', 'PRINCIPAL' FROM upgrade_orcamento.usuario")
+        jdbc.update(
+            """
+            INSERT INTO upgrade_orcamento.ciclo (usuario_id, cenario_id, competencia, inicio, virada)
+            SELECT usuario_id, id, '2027-01-01', '2026-12-28', '2027-01-28' FROM upgrade_orcamento.cenario
+            """.trimIndent(),
+        )
+        assertThat(migrar("12")).isEqualTo(6)
+        assertThat(jdbc.update(
+            """
+            INSERT INTO upgrade_orcamento.entrada (usuario_id, cenario_id, ciclo_id, descricao, valor_previsto)
+            SELECT usuario_id, cenario_id, id, 'Salário', 1000 FROM upgrade_orcamento.ciclo
+            """.trimIndent(),
+        )).isEqualTo(1)
+        assertThat(migrar("12")).isZero()
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM upgrade_orcamento.entrada", Int::class.java)).isEqualTo(1)
+    }
 }

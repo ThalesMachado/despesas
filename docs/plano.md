@@ -2,7 +2,7 @@
 
 ## Ponto de partida
 
-O backend usa Kotlin, Spring Boot e Spring Data JPA. A etapa 0 está concluída. Flyway e Hibernate usam PostgreSQL 16 nos testes de integração com Testcontainers. Os [doze ADRs](adr/README.md) registram as decisões aceitas. V1 a V6 cobrem contas, cenários, cadastros e calendário. A API ainda não foi implementada.
+O backend usa Kotlin, Spring Boot e Spring Data JPA. A etapa 0 está concluída. Flyway e Hibernate usam PostgreSQL 16 nos testes de integração com Testcontainers. Os [doze ADRs](adr/README.md) registram as decisões aceitas. V1 a V12 cobrem contas, cenários, calendário e movimentações financeiras. A API ainda não foi implementada.
 
 ## Objetivo da primeira versão
 

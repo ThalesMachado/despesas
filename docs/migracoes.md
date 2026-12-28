@@ -65,7 +65,9 @@ Os testes cobrem atualização de V2 para V6, reexecução, isolamento, transiç
 | V11__despesas.sql | despesa → ciclo, categoria e vínculos condicionais com janela, recorrência, parcelamento e provisão | Impedir parcela repetida, provisão de outro ciclo e uso simultâneo de cota semanal e provisão |
 | V12__transferencias.sql | transferencia → ciclos de origem e destino | Rejeitar mesmo ciclo ou cenários distintos. No serviço, exigir destino posterior |
 
-**Aceite funcional posterior.** Gerar duas vezes o mesmo planejamento sem duplicar entradas ou despesas. Dividir R$ 100 em três parcelas que somem exatamente R$ 100. Conferir os [casos da planilha](regras-planilha.md) com dados sintéticos, incluindo compra de dezembro ajustada para janeiro, e verificar que a transferência não aumenta o saldo conjunto.
+V7–V12 implementam as restrições de banco. A coluna gerada natureza_recorrencia em entrada e despesa é somente leitura. Ela compõe a chave estrangeira da recorrência para impedir que uma regra de entrada gere despesas ou vice-versa. Os testes usam dados sintéticos em transações revertidas e exercitam a atualização de V6 para V12 em schema separado.
+
+**Aceite funcional posterior.** Validar no serviço a competência de destino posterior à origem, a vigência de cada regra, a sequência e o valor de cada parcela e as exceções de janela. Gerar duas vezes o mesmo planejamento sem duplicar entradas ou despesas. Dividir R$ 100 em três parcelas que somem exatamente R$ 100. Conferir os [casos da planilha](regras-planilha.md) com dados sintéticos, incluindo compra de dezembro ajustada para janeiro, e verificar que a transferência não aumenta o saldo conjunto.
 
 ## Etapa 4 — Objetivos e investimentos
 

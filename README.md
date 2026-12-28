@@ -45,7 +45,7 @@ account constraints and cross-account scenario references.
 
 ## Documentation
 
-The architecture decisions describe the planned API. Flyway is configured. V1–V6 cover accounts, scenarios, categories, cards and monthly cycles. API endpoints are still pending.
+The architecture decisions describe the planned API. Flyway is configured. V1–V12 cover accounts, scenarios, monthly planning and financial movements. API endpoints are still pending.
 
 - [Modelo de dados](docs/banco-de-dados.md)
 - [Plano do projeto](docs/plano.md)
