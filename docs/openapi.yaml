@@ -1,0 +1,4766 @@
+openapi: 3.1.0
+info:
+  title: Despesas
+  version: 0.1.0
+  description: Contrato proposto para o frontend. Endpoints ainda não implementados. Usar HTTPS. Sem cenário explícito,
+    consultar o principal do titular autenticado. Valores em BRL, datas civis e instantes UTC. Os exemplos usam
+    dados fictícios.
+servers:
+- url: /api/v1
+security:
+- bearerAuth: []
+tags:
+- name: Conta
+- name: Cadastros
+- name: Movimentações
+- name: Objetivos
+- name: Cenários
+- name: Ciclos
+paths:
+  /auth/login:
+    post:
+      tags:
+      - Conta
+      operationId: login
+      summary: Autenticar por e-mail e senha
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Login'
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Token'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '429':
+          $ref: '#/components/responses/Erro429'
+  /me/logins:
+    get:
+      tags:
+      - Conta
+      operationId: listarLogins
+      summary: Consultar acessos mais recentes
+      parameters:
+      - $ref: '#/components/parameters/qpage'
+      - $ref: '#/components/parameters/qsize'
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Historico'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+  /me:
+    get:
+      tags:
+      - Conta
+      operationId: consultarPerfil
+      summary: Consultar perfil
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Perfil'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+    patch:
+      tags:
+      - Conta
+      operationId: editarPerfil
+      summary: Editar perfil
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EditarPerfil'
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Perfil'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+        '409':
+          $ref: '#/components/responses/Erro409'
+  /me/preferencias:
+    get:
+      tags:
+      - Conta
+      operationId: consultarPreferencias
+      summary: Consultar preferências
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Preferencias'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+    patch:
+      tags:
+      - Conta
+      operationId: editarPreferencias
+      summary: Editar preferências
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EditarPreferencias'
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Preferencias'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+        '409':
+          $ref: '#/components/responses/Erro409'
+  /me/senha:
+    patch:
+      tags:
+      - Conta
+      operationId: trocarSenha
+      summary: Trocar senha
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrocarSenha'
+      responses:
+        '204':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+        '409':
+          $ref: '#/components/responses/Erro409'
+  /cenarios:
+    get:
+      tags:
+      - Cadastros
+      operationId: listarCenarios
+      summary: Listar cenários
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Cenario'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+  /cenarios/{publicId}:
+    parameters:
+    - $ref: '#/components/parameters/publicId'
+    get:
+      tags:
+      - Cadastros
+      operationId: consultarCenario
+      summary: Consultar cenário
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cenario'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+    patch:
+      tags:
+      - Cadastros
+      operationId: editarCenario
+      summary: Editar cenário
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EditarCenario'
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cenario'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+        '409':
+          $ref: '#/components/responses/Erro409'
+  /cartoes:
+    get:
+      tags:
+      - Cadastros
+      operationId: listarCartoes
+      summary: Listar cartões
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Cartao'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+    post:
+      tags:
+      - Cadastros
+      operationId: criarCartao
+      summary: Criar cartão
+      parameters:
+      - $ref: '#/components/parameters/Idempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CriarCartao'
+      responses:
+        '201':
+          description: Criado.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cartao'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+        '409':
+          $ref: '#/components/responses/Erro409'
+  /cartoes/{publicId}:
+    parameters:
+    - $ref: '#/components/parameters/publicId'
+    get:
+      tags:
+      - Cadastros
+      operationId: consultarCartao
+      summary: Consultar cartão
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cartao'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+    patch:
+      tags:
+      - Cadastros
+      operationId: editarCartao
+      summary: Editar cartão
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EditarCartao'
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cartao'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+        '409':
+          $ref: '#/components/responses/Erro409'
+  /categorias:
+    get:
+      tags:
+      - Cadastros
+      operationId: listarCategorias
+      summary: Listar categorias
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Categoria'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+    post:
+      tags:
+      - Cadastros
+      operationId: criarCategoria
+      summary: Criar categoria
+      parameters:
+      - $ref: '#/components/parameters/Idempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CriarCategoria'
+      responses:
+        '201':
+          description: Criado.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Categoria'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+        '409':
+          $ref: '#/components/responses/Erro409'
+  /categorias/{publicId}:
+    parameters:
+    - $ref: '#/components/parameters/publicId'
+    get:
+      tags:
+      - Cadastros
+      operationId: consultarCategoria
+      summary: Consultar categoria
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Categoria'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+    patch:
+      tags:
+      - Cadastros
+      operationId: editarCategoria
+      summary: Editar categoria
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EditarCategoria'
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Categoria'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+        '409':
+          $ref: '#/components/responses/Erro409'
+  /objetivos:
+    get:
+      tags:
+      - Cadastros
+      operationId: listarObjetivos
+      summary: Listar objetivos
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Objetivo'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+    post:
+      tags:
+      - Cadastros
+      operationId: criarObjetivo
+      summary: Criar objetivo
+      parameters:
+      - $ref: '#/components/parameters/Idempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CriarObjetivo'
+      responses:
+        '201':
+          description: Criado.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Objetivo'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+        '409':
+          $ref: '#/components/responses/Erro409'
+  /objetivos/{publicId}:
+    parameters:
+    - $ref: '#/components/parameters/publicId'
+    get:
+      tags:
+      - Cadastros
+      operationId: consultarObjetivo
+      summary: Consultar objetivo
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Objetivo'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+    patch:
+      tags:
+      - Cadastros
+      operationId: editarObjetivo
+      summary: Editar objetivo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EditarObjetivo'
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Objetivo'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+        '409':
+          $ref: '#/components/responses/Erro409'
+  /recorrencias/{publicId}:
+    parameters:
+    - $ref: '#/components/parameters/publicId'
+    get:
+      tags:
+      - Cadastros
+      operationId: consultarRecorrencia
+      summary: Consultar recorrência
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Recorrencia'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+    patch:
+      tags:
+      - Cadastros
+      operationId: editarRecorrencia
+      summary: Editar recorrência
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EditarRecorrencia'
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Recorrencia'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+        '409':
+          $ref: '#/components/responses/Erro409'
+  /entradas/{publicId}:
+    parameters:
+    - $ref: '#/components/parameters/publicId'
+    get:
+      tags:
+      - Movimentações
+      operationId: consultarEntrada
+      summary: Consultar entrada
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Entrada'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+    patch:
+      tags:
+      - Movimentações
+      operationId: editarEntrada
+      summary: Editar entrada
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EditarEntrada'
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Entrada'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+        '409':
+          $ref: '#/components/responses/Erro409'
+  /entradas/{publicId}/cancelar:
+    parameters:
+    - $ref: '#/components/parameters/publicId'
+    post:
+      tags:
+      - Movimentações
+      operationId: cancelarEntrada
+      summary: Cancelar entrada
+      parameters:
+      - $ref: '#/components/parameters/Idempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Cancelar'
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Entrada'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+        '409':
+          $ref: '#/components/responses/Erro409'
+  /entradas/{publicId}/realizar:
+    parameters:
+    - $ref: '#/components/parameters/publicId'
+    post:
+      tags:
+      - Movimentações
+      operationId: realizarEntrada
+      summary: Registrar realização de entrada
+      parameters:
+      - $ref: '#/components/parameters/Idempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Realizar'
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Entrada'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+        '409':
+          $ref: '#/components/responses/Erro409'
+  /despesas/{publicId}:
+    parameters:
+    - $ref: '#/components/parameters/publicId'
+    get:
+      tags:
+      - Movimentações
+      operationId: consultarDespesa
+      summary: Consultar despesa
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Despesa'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+    patch:
+      tags:
+      - Movimentações
+      operationId: editarDespesa
+      summary: Editar despesa
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EditarDespesa'
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Despesa'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+        '409':
+          $ref: '#/components/responses/Erro409'
+  /despesas/{publicId}/cancelar:
+    parameters:
+    - $ref: '#/components/parameters/publicId'
+    post:
+      tags:
+      - Movimentações
+      operationId: cancelarDespesa
+      summary: Cancelar despesa
+      parameters:
+      - $ref: '#/components/parameters/Idempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Cancelar'
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Despesa'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+        '409':
+          $ref: '#/components/responses/Erro409'
+  /despesas/{publicId}/realizar:
+    parameters:
+    - $ref: '#/components/parameters/publicId'
+    post:
+      tags:
+      - Movimentações
+      operationId: realizarDespesa
+      summary: Registrar realização de despesa
+      parameters:
+      - $ref: '#/components/parameters/Idempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Realizar'
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Despesa'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+        '409':
+          $ref: '#/components/responses/Erro409'
+  /provisoes/{publicId}:
+    parameters:
+    - $ref: '#/components/parameters/publicId'
+    get:
+      tags:
+      - Movimentações
+      operationId: consultarProvisao
+      summary: Consultar provisão
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Provisao'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+    patch:
+      tags:
+      - Movimentações
+      operationId: editarProvisao
+      summary: Editar provisão
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EditarProvisao'
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Provisao'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+        '409':
+          $ref: '#/components/responses/Erro409'
+  /provisoes/{publicId}/cancelar:
+    parameters:
+    - $ref: '#/components/parameters/publicId'
+    post:
+      tags:
+      - Movimentações
+      operationId: cancelarProvisao
+      summary: Cancelar provisão
+      parameters:
+      - $ref: '#/components/parameters/Idempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Cancelar'
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Provisao'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+        '409':
+          $ref: '#/components/responses/Erro409'
+  /parcelamentos/{publicId}:
+    parameters:
+    - $ref: '#/components/parameters/publicId'
+    get:
+      tags:
+      - Movimentações
+      operationId: consultarParcelamento
+      summary: Consultar parcelamento
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Parcelamento'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+    patch:
+      tags:
+      - Movimentações
+      operationId: editarParcelamento
+      summary: Editar parcelamento
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EditarParcelamento'
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Parcelamento'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+        '409':
+          $ref: '#/components/responses/Erro409'
+  /parcelamentos/{publicId}/cancelar:
+    parameters:
+    - $ref: '#/components/parameters/publicId'
+    post:
+      tags:
+      - Movimentações
+      operationId: cancelarParcelamento
+      summary: Cancelar parcelamento
+      parameters:
+      - $ref: '#/components/parameters/Idempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Cancelar'
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Parcelamento'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+        '409':
+          $ref: '#/components/responses/Erro409'
+  /transferencias/{publicId}:
+    parameters:
+    - $ref: '#/components/parameters/publicId'
+    get:
+      tags:
+      - Movimentações
+      operationId: consultarTransferencia
+      summary: Consultar transferência
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transferencia'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+  /transferencias/{publicId}/cancelar:
+    parameters:
+    - $ref: '#/components/parameters/publicId'
+    post:
+      tags:
+      - Movimentações
+      operationId: cancelarTransferencia
+      summary: Cancelar transferência
+      parameters:
+      - $ref: '#/components/parameters/Idempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Cancelar'
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transferencia'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+        '409':
+          $ref: '#/components/responses/Erro409'
+  /aportes/{publicId}:
+    parameters:
+    - $ref: '#/components/parameters/publicId'
+    get:
+      tags:
+      - Movimentações
+      operationId: consultarAporte
+      summary: Consultar aporte
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Aporte'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+  /aportes/{publicId}/cancelar:
+    parameters:
+    - $ref: '#/components/parameters/publicId'
+    post:
+      tags:
+      - Movimentações
+      operationId: cancelarAporte
+      summary: Cancelar aporte
+      parameters:
+      - $ref: '#/components/parameters/Idempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Cancelar'
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Aporte'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+        '409':
+          $ref: '#/components/responses/Erro409'
+  /aportes/{publicId}/confirmar:
+    parameters:
+    - $ref: '#/components/parameters/publicId'
+    post:
+      tags:
+      - Objetivos
+      operationId: confirmarAporte
+      summary: Confirmar aporte
+      description: Somente aporte planejado no ciclo aberto do cenário principal.
+      parameters:
+      - $ref: '#/components/parameters/Idempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmarAporte'
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Aporte'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+        '409':
+          $ref: '#/components/responses/Erro409'
+  /objetivos/{publicId}/projecao:
+    parameters:
+    - $ref: '#/components/parameters/publicId'
+    get:
+      tags:
+      - Objetivos
+      operationId: projecaoObjetivo
+      summary: Consultar projeção do objetivo
+      parameters:
+      - $ref: '#/components/parameters/qcenarioPublicId'
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Projecao'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+  /objetivos/{publicId}/aportes:
+    parameters:
+    - $ref: '#/components/parameters/publicId'
+    get:
+      tags:
+      - Objetivos
+      operationId: aportesObjetivo
+      summary: Consultar aportes do objetivo
+      parameters:
+      - $ref: '#/components/parameters/qcenarioPublicId'
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Aporte'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+  /cenarios/{cenarioPublicId}/simulacoes:
+    parameters:
+    - $ref: '#/components/parameters/cenarioPublicId'
+    post:
+      tags:
+      - Cenários
+      operationId: simular
+      summary: Copiar intervalo do cenário principal
+      parameters:
+      - $ref: '#/components/parameters/Idempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Simular'
+      responses:
+        '201':
+          description: Criado.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cenario'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+        '409':
+          $ref: '#/components/responses/Erro409'
+  /recorrencias:
+    get:
+      tags:
+      - Ciclos
+      operationId: listarRecorrencias
+      summary: Listar recorrências
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Recorrencia'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+    post:
+      tags:
+      - Ciclos
+      operationId: criarRecorrencia
+      summary: Criar recorrência
+      parameters:
+      - $ref: '#/components/parameters/Idempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CriarRecorrencia'
+      responses:
+        '201':
+          description: Criado.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Recorrencia'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+        '409':
+          $ref: '#/components/responses/Erro409'
+  /ciclos:
+    get:
+      tags:
+      - Ciclos
+      operationId: listarCiclos
+      summary: Listar ciclos
+      description: Intervalo inclusivo. O início não pode ultrapassar o fim.
+      parameters:
+      - $ref: '#/components/parameters/qde'
+      - $ref: '#/components/parameters/qate'
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Ciclo'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+    post:
+      tags:
+      - Ciclos
+      operationId: criarCiclo
+      summary: Criar ciclo mensal
+      parameters:
+      - $ref: '#/components/parameters/Idempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CriarCiclo'
+      responses:
+        '201':
+          description: Criado.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ciclo'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+        '409':
+          $ref: '#/components/responses/Erro409'
+  /ciclos/{competencia}:
+    parameters:
+    - $ref: '#/components/parameters/competencia'
+    get:
+      tags:
+      - Ciclos
+      operationId: consultarCiclo
+      summary: Consultar ciclo
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ciclo'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+    patch:
+      tags:
+      - Ciclos
+      operationId: editarCiclo
+      summary: Editar ciclo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EditarCiclo'
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ciclo'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+        '409':
+          $ref: '#/components/responses/Erro409'
+  /ciclos/{competencia}/resumo:
+    parameters:
+    - $ref: '#/components/parameters/competencia'
+    get:
+      tags:
+      - Ciclos
+      operationId: consultarResumo
+      summary: Consultar resumo
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Resumo'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+  /ciclos/{competencia}/semanas:
+    parameters:
+    - $ref: '#/components/parameters/competencia'
+    get:
+      tags:
+      - Ciclos
+      operationId: consultarSemanas
+      summary: Consultar semanas
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Semana'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+  /ciclos/{competencia}/faturas:
+    parameters:
+    - $ref: '#/components/parameters/competencia'
+    get:
+      tags:
+      - Ciclos
+      operationId: consultarFaturas
+      summary: Consultar faturas
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Fatura'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+  /ciclos/{competencia}/abrir:
+    parameters:
+    - $ref: '#/components/parameters/competencia'
+    post:
+      tags:
+      - Ciclos
+      operationId: abrirCiclo
+      summary: Abrir ciclo
+      parameters:
+      - $ref: '#/components/parameters/Idempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Transicao'
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ciclo'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+        '409':
+          $ref: '#/components/responses/Erro409'
+  /ciclos/{competencia}/fechar:
+    parameters:
+    - $ref: '#/components/parameters/competencia'
+    post:
+      tags:
+      - Ciclos
+      operationId: fecharCiclo
+      summary: Fechar ciclo
+      parameters:
+      - $ref: '#/components/parameters/Idempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Transicao'
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ciclo'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+        '409':
+          $ref: '#/components/responses/Erro409'
+  /ciclos/{competencia}/reabrir:
+    parameters:
+    - $ref: '#/components/parameters/competencia'
+    post:
+      tags:
+      - Ciclos
+      operationId: reabrirCiclo
+      summary: Reabrir ciclo
+      parameters:
+      - $ref: '#/components/parameters/Idempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Transicao'
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ciclo'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+        '409':
+          $ref: '#/components/responses/Erro409'
+  /ciclos/{competencia}/entradas:
+    parameters:
+    - $ref: '#/components/parameters/competencia'
+    get:
+      tags:
+      - Ciclos
+      operationId: listarEntradas
+      summary: Listar entradas
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Entrada'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+    post:
+      tags:
+      - Ciclos
+      operationId: criarEntrada
+      summary: Criar entrada
+      parameters:
+      - $ref: '#/components/parameters/Idempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CriarEntrada'
+      responses:
+        '201':
+          description: Criado.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Entrada'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+        '409':
+          $ref: '#/components/responses/Erro409'
+  /ciclos/{competencia}/despesas:
+    parameters:
+    - $ref: '#/components/parameters/competencia'
+    get:
+      tags:
+      - Ciclos
+      operationId: listarDespesas
+      summary: Listar despesas
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Despesa'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+    post:
+      tags:
+      - Ciclos
+      operationId: criarDespesa
+      summary: Criar despesa
+      parameters:
+      - $ref: '#/components/parameters/Idempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CriarDespesa'
+      responses:
+        '201':
+          description: Criado.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Despesa'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+        '409':
+          $ref: '#/components/responses/Erro409'
+  /ciclos/{competencia}/provisoes:
+    parameters:
+    - $ref: '#/components/parameters/competencia'
+    get:
+      tags:
+      - Ciclos
+      operationId: listarProvisoes
+      summary: Listar provisões
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Provisao'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+    post:
+      tags:
+      - Ciclos
+      operationId: criarProvisao
+      summary: Criar provisão
+      parameters:
+      - $ref: '#/components/parameters/Idempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CriarProvisao'
+      responses:
+        '201':
+          description: Criado.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Provisao'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+        '409':
+          $ref: '#/components/responses/Erro409'
+  /ciclos/{competencia}/parcelamentos:
+    parameters:
+    - $ref: '#/components/parameters/competencia'
+    get:
+      tags:
+      - Ciclos
+      operationId: listarParcelamentos
+      summary: Listar parcelamentos
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Parcelamento'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+    post:
+      tags:
+      - Ciclos
+      operationId: criarParcelamento
+      summary: Criar parcelamento
+      parameters:
+      - $ref: '#/components/parameters/Idempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CriarParcelamento'
+      responses:
+        '201':
+          description: Criado.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Parcelamento'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+        '409':
+          $ref: '#/components/responses/Erro409'
+  /ciclos/{competencia}/transferencias:
+    parameters:
+    - $ref: '#/components/parameters/competencia'
+    get:
+      tags:
+      - Ciclos
+      operationId: listarTransferencias
+      summary: Listar transferências
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Transferencia'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+    post:
+      tags:
+      - Ciclos
+      operationId: criarTransferencia
+      summary: Criar transferência
+      parameters:
+      - $ref: '#/components/parameters/Idempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CriarTransferencia'
+      responses:
+        '201':
+          description: Criado.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transferencia'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+        '409':
+          $ref: '#/components/responses/Erro409'
+  /ciclos/{competencia}/aportes:
+    parameters:
+    - $ref: '#/components/parameters/competencia'
+    get:
+      tags:
+      - Ciclos
+      operationId: listarAportes
+      summary: Listar aportes
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Aporte'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+    post:
+      tags:
+      - Ciclos
+      operationId: criarAporte
+      summary: Criar aporte
+      parameters:
+      - $ref: '#/components/parameters/Idempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CriarAporte'
+      responses:
+        '201':
+          description: Criado.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Aporte'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+        '409':
+          $ref: '#/components/responses/Erro409'
+  /ciclos/{competencia}/janelas/{cartaoPublicId}:
+    parameters:
+    - $ref: '#/components/parameters/competencia'
+    - $ref: '#/components/parameters/cartaoPublicId'
+    get:
+      tags:
+      - Ciclos
+      operationId: consultarJanela
+      summary: Consultar janela do cartão
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Janela'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+    put:
+      tags:
+      - Ciclos
+      operationId: definirJanela
+      summary: Definir janela do cartão
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DefinirJanela'
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Janela'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+        '409':
+          $ref: '#/components/responses/Erro409'
+  /cenarios/{cenarioPublicId}/recorrencias:
+    parameters:
+    - $ref: '#/components/parameters/cenarioPublicId'
+    get:
+      tags:
+      - Ciclos
+      operationId: listarRecorrenciasNoCenario
+      summary: Listar recorrências no cenário indicado
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Recorrencia'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+    post:
+      tags:
+      - Ciclos
+      operationId: criarRecorrenciaNoCenario
+      summary: Criar recorrência no cenário indicado
+      parameters:
+      - $ref: '#/components/parameters/Idempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CriarRecorrencia'
+      responses:
+        '201':
+          description: Criado.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Recorrencia'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+        '409':
+          $ref: '#/components/responses/Erro409'
+  /cenarios/{cenarioPublicId}/ciclos:
+    parameters:
+    - $ref: '#/components/parameters/cenarioPublicId'
+    get:
+      tags:
+      - Ciclos
+      operationId: listarCiclosNoCenario
+      summary: Listar ciclos no cenário indicado
+      description: Intervalo inclusivo. O início não pode ultrapassar o fim.
+      parameters:
+      - $ref: '#/components/parameters/qde'
+      - $ref: '#/components/parameters/qate'
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Ciclo'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+    post:
+      tags:
+      - Ciclos
+      operationId: criarCicloNoCenario
+      summary: Criar ciclo mensal no cenário indicado
+      parameters:
+      - $ref: '#/components/parameters/Idempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CriarCiclo'
+      responses:
+        '201':
+          description: Criado.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ciclo'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+        '409':
+          $ref: '#/components/responses/Erro409'
+  /cenarios/{cenarioPublicId}/ciclos/{competencia}:
+    parameters:
+    - $ref: '#/components/parameters/cenarioPublicId'
+    - $ref: '#/components/parameters/competencia'
+    get:
+      tags:
+      - Ciclos
+      operationId: consultarCicloNoCenario
+      summary: Consultar ciclo no cenário indicado
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ciclo'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+    patch:
+      tags:
+      - Ciclos
+      operationId: editarCicloNoCenario
+      summary: Editar ciclo no cenário indicado
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EditarCiclo'
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ciclo'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+        '409':
+          $ref: '#/components/responses/Erro409'
+  /cenarios/{cenarioPublicId}/ciclos/{competencia}/resumo:
+    parameters:
+    - $ref: '#/components/parameters/cenarioPublicId'
+    - $ref: '#/components/parameters/competencia'
+    get:
+      tags:
+      - Ciclos
+      operationId: consultarResumoNoCenario
+      summary: Consultar resumo no cenário indicado
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Resumo'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+  /cenarios/{cenarioPublicId}/ciclos/{competencia}/semanas:
+    parameters:
+    - $ref: '#/components/parameters/cenarioPublicId'
+    - $ref: '#/components/parameters/competencia'
+    get:
+      tags:
+      - Ciclos
+      operationId: consultarSemanasNoCenario
+      summary: Consultar semanas no cenário indicado
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Semana'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+  /cenarios/{cenarioPublicId}/ciclos/{competencia}/faturas:
+    parameters:
+    - $ref: '#/components/parameters/cenarioPublicId'
+    - $ref: '#/components/parameters/competencia'
+    get:
+      tags:
+      - Ciclos
+      operationId: consultarFaturasNoCenario
+      summary: Consultar faturas no cenário indicado
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Fatura'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+  /cenarios/{cenarioPublicId}/ciclos/{competencia}/abrir:
+    parameters:
+    - $ref: '#/components/parameters/cenarioPublicId'
+    - $ref: '#/components/parameters/competencia'
+    post:
+      tags:
+      - Ciclos
+      operationId: abrirCicloNoCenario
+      summary: Abrir ciclo no cenário indicado
+      parameters:
+      - $ref: '#/components/parameters/Idempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Transicao'
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ciclo'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+        '409':
+          $ref: '#/components/responses/Erro409'
+  /cenarios/{cenarioPublicId}/ciclos/{competencia}/fechar:
+    parameters:
+    - $ref: '#/components/parameters/cenarioPublicId'
+    - $ref: '#/components/parameters/competencia'
+    post:
+      tags:
+      - Ciclos
+      operationId: fecharCicloNoCenario
+      summary: Fechar ciclo no cenário indicado
+      parameters:
+      - $ref: '#/components/parameters/Idempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Transicao'
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ciclo'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+        '409':
+          $ref: '#/components/responses/Erro409'
+  /cenarios/{cenarioPublicId}/ciclos/{competencia}/reabrir:
+    parameters:
+    - $ref: '#/components/parameters/cenarioPublicId'
+    - $ref: '#/components/parameters/competencia'
+    post:
+      tags:
+      - Ciclos
+      operationId: reabrirCicloNoCenario
+      summary: Reabrir ciclo no cenário indicado
+      parameters:
+      - $ref: '#/components/parameters/Idempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Transicao'
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ciclo'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+        '409':
+          $ref: '#/components/responses/Erro409'
+  /cenarios/{cenarioPublicId}/ciclos/{competencia}/entradas:
+    parameters:
+    - $ref: '#/components/parameters/cenarioPublicId'
+    - $ref: '#/components/parameters/competencia'
+    get:
+      tags:
+      - Ciclos
+      operationId: listarEntradasNoCenario
+      summary: Listar entradas no cenário indicado
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Entrada'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+    post:
+      tags:
+      - Ciclos
+      operationId: criarEntradaNoCenario
+      summary: Criar entrada no cenário indicado
+      parameters:
+      - $ref: '#/components/parameters/Idempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CriarEntrada'
+      responses:
+        '201':
+          description: Criado.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Entrada'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+        '409':
+          $ref: '#/components/responses/Erro409'
+  /cenarios/{cenarioPublicId}/ciclos/{competencia}/despesas:
+    parameters:
+    - $ref: '#/components/parameters/cenarioPublicId'
+    - $ref: '#/components/parameters/competencia'
+    get:
+      tags:
+      - Ciclos
+      operationId: listarDespesasNoCenario
+      summary: Listar despesas no cenário indicado
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Despesa'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+    post:
+      tags:
+      - Ciclos
+      operationId: criarDespesaNoCenario
+      summary: Criar despesa no cenário indicado
+      parameters:
+      - $ref: '#/components/parameters/Idempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CriarDespesa'
+      responses:
+        '201':
+          description: Criado.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Despesa'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+        '409':
+          $ref: '#/components/responses/Erro409'
+  /cenarios/{cenarioPublicId}/ciclos/{competencia}/provisoes:
+    parameters:
+    - $ref: '#/components/parameters/cenarioPublicId'
+    - $ref: '#/components/parameters/competencia'
+    get:
+      tags:
+      - Ciclos
+      operationId: listarProvisoesNoCenario
+      summary: Listar provisões no cenário indicado
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Provisao'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+    post:
+      tags:
+      - Ciclos
+      operationId: criarProvisaoNoCenario
+      summary: Criar provisão no cenário indicado
+      parameters:
+      - $ref: '#/components/parameters/Idempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CriarProvisao'
+      responses:
+        '201':
+          description: Criado.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Provisao'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+        '409':
+          $ref: '#/components/responses/Erro409'
+  /cenarios/{cenarioPublicId}/ciclos/{competencia}/parcelamentos:
+    parameters:
+    - $ref: '#/components/parameters/cenarioPublicId'
+    - $ref: '#/components/parameters/competencia'
+    get:
+      tags:
+      - Ciclos
+      operationId: listarParcelamentosNoCenario
+      summary: Listar parcelamentos no cenário indicado
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Parcelamento'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+    post:
+      tags:
+      - Ciclos
+      operationId: criarParcelamentoNoCenario
+      summary: Criar parcelamento no cenário indicado
+      parameters:
+      - $ref: '#/components/parameters/Idempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CriarParcelamento'
+      responses:
+        '201':
+          description: Criado.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Parcelamento'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+        '409':
+          $ref: '#/components/responses/Erro409'
+  /cenarios/{cenarioPublicId}/ciclos/{competencia}/transferencias:
+    parameters:
+    - $ref: '#/components/parameters/cenarioPublicId'
+    - $ref: '#/components/parameters/competencia'
+    get:
+      tags:
+      - Ciclos
+      operationId: listarTransferenciasNoCenario
+      summary: Listar transferências no cenário indicado
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Transferencia'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+    post:
+      tags:
+      - Ciclos
+      operationId: criarTransferenciaNoCenario
+      summary: Criar transferência no cenário indicado
+      parameters:
+      - $ref: '#/components/parameters/Idempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CriarTransferencia'
+      responses:
+        '201':
+          description: Criado.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transferencia'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+        '409':
+          $ref: '#/components/responses/Erro409'
+  /cenarios/{cenarioPublicId}/ciclos/{competencia}/aportes:
+    parameters:
+    - $ref: '#/components/parameters/cenarioPublicId'
+    - $ref: '#/components/parameters/competencia'
+    get:
+      tags:
+      - Ciclos
+      operationId: listarAportesNoCenario
+      summary: Listar aportes no cenário indicado
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Aporte'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+    post:
+      tags:
+      - Ciclos
+      operationId: criarAporteNoCenario
+      summary: Criar aporte no cenário indicado
+      parameters:
+      - $ref: '#/components/parameters/Idempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CriarAporte'
+      responses:
+        '201':
+          description: Criado.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Aporte'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+        '409':
+          $ref: '#/components/responses/Erro409'
+  /cenarios/{cenarioPublicId}/ciclos/{competencia}/janelas/{cartaoPublicId}:
+    parameters:
+    - $ref: '#/components/parameters/cenarioPublicId'
+    - $ref: '#/components/parameters/competencia'
+    - $ref: '#/components/parameters/cartaoPublicId'
+    get:
+      tags:
+      - Ciclos
+      operationId: consultarJanelaNoCenario
+      summary: Consultar janela do cartão no cenário indicado
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Janela'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+    put:
+      tags:
+      - Ciclos
+      operationId: definirJanelaNoCenario
+      summary: Definir janela do cartão no cenário indicado
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DefinirJanela'
+      responses:
+        '200':
+          description: Sucesso.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/SemCache'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Janela'
+        '400':
+          $ref: '#/components/responses/Erro400'
+        '401':
+          $ref: '#/components/responses/Erro401'
+        '403':
+          $ref: '#/components/responses/Erro403'
+        '404':
+          $ref: '#/components/responses/Erro404'
+        '409':
+          $ref: '#/components/responses/Erro409'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  headers:
+    SemCache:
+      schema:
+        type: string
+        enum:
+        - no-store
+  parameters:
+    competencia:
+      name: competencia
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/Competencia'
+    publicId:
+      name: publicId
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/Identificador'
+    cenarioPublicId:
+      name: cenarioPublicId
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/Identificador'
+    cartaoPublicId:
+      name: cartaoPublicId
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/Identificador'
+    qde:
+      name: de
+      in: query
+      schema:
+        $ref: '#/components/schemas/Competencia'
+    qate:
+      name: ate
+      in: query
+      schema:
+        $ref: '#/components/schemas/Competencia'
+    qcenarioPublicId:
+      name: cenarioPublicId
+      in: query
+      schema:
+        $ref: '#/components/schemas/Identificador'
+    qpage:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 0
+        default: 0
+    qsize:
+      name: size
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 20
+    Idempotencia:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+        minLength: 1
+      description: Reutilizar para a mesma operação e conteúdo. Alterar o conteúdo com a mesma chave gera 409.
+  responses:
+    Erro400:
+      description: Dados ou parâmetros inválidos.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Erro'
+    Erro401:
+      description: Credenciais ou token inválidos ou ausentes.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Erro'
+      headers:
+        WWW-Authenticate:
+          description: Desafio Bearer em recurso protegido.
+          schema:
+            type: string
+    Erro403:
+      description: Operação não autorizada.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Erro'
+    Erro404:
+      description: Recurso inexistente ou de outro titular.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Erro'
+    Erro409:
+      description: Conflito de estado, versão, unicidade ou idempotência.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Erro'
+    Erro429:
+      description: Limite de tentativas excedido.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Erro'
+  schemas:
+    Competencia:
+      type: string
+      pattern: ^(?!0000)[0-9]{4}-(0[1-9]|1[0-2])$
+      example: 2027-01
+    Identificador:
+      type: string
+      format: uuid
+      pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+      example: 550e8400-e29b-41d4-a716-446655440000
+    Dinheiro:
+      type: string
+      pattern: ^-?(0|[1-9][0-9]{0,11})[.][0-9]{2}$
+      description: Reais em texto decimal com duas casas.
+      example: '150.00'
+    NaoNegativo:
+      type: string
+      pattern: ^(0|[1-9][0-9]{0,11})[.][0-9]{2}$
+      description: Reais em texto decimal com duas casas.
+      example: '150.00'
+    Positivo:
+      type: string
+      pattern: ^(?!0[.]00$)(0|[1-9][0-9]{0,11})[.][0-9]{2}$
+      description: Reais em texto decimal com duas casas.
+      example: '150.00'
+    Erro:
+      type: object
+      additionalProperties: false
+      properties:
+        codigo:
+          type: string
+          minLength: 1
+        mensagem:
+          type: string
+          minLength: 1
+      required:
+      - codigo
+      - mensagem
+    Login:
+      type: object
+      additionalProperties: false
+      properties:
+        email:
+          type: string
+          format: email
+        senha:
+          type: string
+          format: password
+          writeOnly: true
+          minLength: 1
+        fusoHorario:
+          type: string
+          example: America/Sao_Paulo
+      required:
+      - email
+      - senha
+    Token:
+      type: object
+      additionalProperties: false
+      properties:
+        access_token:
+          type: string
+          minLength: 1
+        token_type:
+          type: string
+          enum:
+          - Bearer
+        expires_in:
+          type: integer
+          minimum: 1
+          example: 900
+      required:
+      - access_token
+      - token_type
+      - expires_in
+    TrocarSenha:
+      type: object
+      additionalProperties: false
+      properties:
+        senhaAtual:
+          type: string
+          format: password
+          writeOnly: true
+          minLength: 1
+        novaSenha:
+          type: string
+          format: password
+          writeOnly: true
+          minLength: 1
+      required:
+      - senhaAtual
+      - novaSenha
+    Perfil:
+      type: object
+      additionalProperties: false
+      properties:
+        publicId:
+          $ref: '#/components/schemas/Identificador'
+        nome:
+          type: string
+          minLength: 1
+          maxLength: 100
+        sobrenome:
+          anyOf:
+          - type: string
+            maxLength: 150
+          - type: 'null'
+        nomeExibicao:
+          anyOf:
+          - type: string
+            maxLength: 100
+          - type: 'null'
+        slug:
+          anyOf:
+          - type: string
+            pattern: ^[a-z0-9]+(-[a-z0-9]+)*$
+            maxLength: 50
+          - type: 'null'
+        avatarUrl:
+          anyOf:
+          - type: string
+            format: uri
+            pattern: ^https://
+          - type: 'null'
+        version:
+          type: integer
+          minimum: 0
+      required:
+      - publicId
+      - nome
+      - sobrenome
+      - nomeExibicao
+      - slug
+      - avatarUrl
+      - version
+    EditarPerfil:
+      type: object
+      additionalProperties: false
+      properties:
+        version:
+          type: integer
+          minimum: 0
+        nome:
+          type: string
+          minLength: 1
+          maxLength: 100
+        sobrenome:
+          anyOf:
+          - type: string
+            maxLength: 150
+          - type: 'null'
+        nomeExibicao:
+          anyOf:
+          - type: string
+            maxLength: 100
+          - type: 'null'
+        slug:
+          anyOf:
+          - type: string
+            pattern: ^[a-z0-9]+(-[a-z0-9]+)*$
+            maxLength: 50
+          - type: 'null'
+        avatarUrl:
+          anyOf:
+          - type: string
+            format: uri
+            pattern: ^https://
+          - type: 'null'
+      required:
+      - version
+      minProperties: 2
+      description: Enviar a versão lida e somente os campos alterados. Use null para limpar campos anuláveis.
+    Preferencias:
+      type: object
+      additionalProperties: false
+      properties:
+        fusoHorario:
+          type: string
+          example: America/Sao_Paulo
+        idioma:
+          type: string
+          example: pt-BR
+        moeda:
+          type: string
+          enum:
+          - BRL
+        tema:
+          type: string
+          enum:
+          - SYSTEM
+          - LIGHT
+          - DARK
+        diaInicioSemana:
+          type: integer
+          minimum: 1
+          maximum: 7
+        ocultarValores:
+          type: boolean
+        version:
+          type: integer
+          minimum: 0
+      required:
+      - fusoHorario
+      - idioma
+      - moeda
+      - tema
+      - diaInicioSemana
+      - ocultarValores
+      - version
+    EditarPreferencias:
+      type: object
+      additionalProperties: false
+      properties:
+        version:
+          type: integer
+          minimum: 0
+        fusoHorario:
+          type: string
+          example: America/Sao_Paulo
+        idioma:
+          type: string
+          example: pt-BR
+        moeda:
+          type: string
+          enum:
+          - BRL
+        tema:
+          type: string
+          enum:
+          - SYSTEM
+          - LIGHT
+          - DARK
+        diaInicioSemana:
+          type: integer
+          minimum: 1
+          maximum: 7
+        ocultarValores:
+          type: boolean
+      required:
+      - version
+      minProperties: 2
+      description: Enviar a versão lida e somente os campos alterados. Use null para limpar campos anuláveis.
+    Acesso:
+      type: object
+      additionalProperties: false
+      properties:
+        loginEm:
+          type: string
+          format: date-time
+        dispositivo:
+          type: string
+          minLength: 1
+        ip:
+          type: string
+          example: 192.0.2.1
+        fusoHorario:
+          type: string
+          minLength: 1
+        origemFuso:
+          type: string
+          enum:
+          - CONTA
+          - DISPOSITIVO
+      required:
+      - loginEm
+      - dispositivo
+      - ip
+      - fusoHorario
+      - origemFuso
+    Historico:
+      type: object
+      additionalProperties: false
+      properties:
+        itens:
+          type: array
+          items:
+            $ref: '#/components/schemas/Acesso'
+        page:
+          type: integer
+          minimum: 0
+        size:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
+      required:
+      - itens
+      - page
+      - size
+      - total
+    Cenario:
+      type: object
+      additionalProperties: false
+      properties:
+        publicId:
+          $ref: '#/components/schemas/Identificador'
+        nome:
+          type: string
+          minLength: 1
+        tipo:
+          type: string
+          enum:
+          - PRINCIPAL
+          - SIMULACAO
+        origemPublicId:
+          anyOf:
+          - $ref: '#/components/schemas/Identificador'
+          - type: 'null'
+        de:
+          anyOf:
+          - $ref: '#/components/schemas/Competencia'
+          - type: 'null'
+        ate:
+          anyOf:
+          - $ref: '#/components/schemas/Competencia'
+          - type: 'null'
+        version:
+          type: integer
+          minimum: 0
+      required:
+      - publicId
+      - nome
+      - tipo
+      - origemPublicId
+      - de
+      - ate
+      - version
+    Simular:
+      type: object
+      additionalProperties: false
+      properties:
+        nome:
+          type: string
+          minLength: 1
+        de:
+          $ref: '#/components/schemas/Competencia'
+        ate:
+          $ref: '#/components/schemas/Competencia'
+      required:
+      - nome
+      - de
+      - ate
+      example:
+        nome: Férias
+        de: 2027-01
+        ate: 2027-02
+    EditarCenario:
+      type: object
+      additionalProperties: false
+      properties:
+        version:
+          type: integer
+          minimum: 0
+        nome:
+          type: string
+          minLength: 1
+      required:
+      - version
+      minProperties: 2
+      description: Enviar a versão lida e somente os campos alterados. Use null para limpar campos anuláveis.
+    CriarCategoria:
+      type: object
+      additionalProperties: false
+      properties:
+        nome:
+          type: string
+          minLength: 1
+      required:
+      - nome
+    Categoria:
+      type: object
+      additionalProperties: false
+      properties:
+        publicId:
+          $ref: '#/components/schemas/Identificador'
+        nome:
+          type: string
+          minLength: 1
+        version:
+          type: integer
+          minimum: 0
+      required:
+      - publicId
+      - nome
+      - version
+    EditarCategoria:
+      type: object
+      additionalProperties: false
+      properties:
+        version:
+          type: integer
+          minimum: 0
+        nome:
+          type: string
+          minLength: 1
+      required:
+      - version
+      minProperties: 2
+      description: Enviar a versão lida e somente os campos alterados. Use null para limpar campos anuláveis.
+    CriarCartao:
+      type: object
+      additionalProperties: false
+      properties:
+        nome:
+          type: string
+          minLength: 1
+        grupoRelatorio:
+          type: string
+          minLength: 1
+        diaViradaPadrao:
+          type: integer
+          minimum: 1
+          maximum: 31
+      required:
+      - nome
+      - grupoRelatorio
+      - diaViradaPadrao
+    Cartao:
+      type: object
+      additionalProperties: false
+      properties:
+        publicId:
+          $ref: '#/components/schemas/Identificador'
+        nome:
+          type: string
+          minLength: 1
+        grupoRelatorio:
+          type: string
+          minLength: 1
+        diaViradaPadrao:
+          type: integer
+          minimum: 1
+          maximum: 31
+        version:
+          type: integer
+          minimum: 0
+      required:
+      - publicId
+      - nome
+      - grupoRelatorio
+      - diaViradaPadrao
+      - version
+    EditarCartao:
+      type: object
+      additionalProperties: false
+      properties:
+        version:
+          type: integer
+          minimum: 0
+        nome:
+          type: string
+          minLength: 1
+        grupoRelatorio:
+          type: string
+          minLength: 1
+        diaViradaPadrao:
+          type: integer
+          minimum: 1
+          maximum: 31
+      required:
+      - version
+      minProperties: 2
+      description: Enviar a versão lida e somente os campos alterados. Use null para limpar campos anuláveis.
+    CriarObjetivo:
+      type: object
+      additionalProperties: false
+      properties:
+        nome:
+          type: string
+          minLength: 1
+        valorAlvo:
+          $ref: '#/components/schemas/Positivo'
+        dataAlvo:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+        saldoInicial:
+          $ref: '#/components/schemas/NaoNegativo'
+      required:
+      - nome
+      - valorAlvo
+      example:
+        nome: Viagem
+        valorAlvo: '5000.00'
+        saldoInicial: '1200.00'
+        dataAlvo: '2027-08-15'
+    Objetivo:
+      type: object
+      additionalProperties: false
+      properties:
+        publicId:
+          $ref: '#/components/schemas/Identificador'
+        nome:
+          type: string
+          minLength: 1
+        valorAlvo:
+          $ref: '#/components/schemas/Positivo'
+        dataAlvo:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+        saldoInicial:
+          $ref: '#/components/schemas/NaoNegativo'
+        version:
+          type: integer
+          minimum: 0
+      required:
+      - publicId
+      - nome
+      - valorAlvo
+      - version
+      - saldoInicial
+    EditarObjetivo:
+      type: object
+      additionalProperties: false
+      properties:
+        version:
+          type: integer
+          minimum: 0
+        nome:
+          type: string
+          minLength: 1
+        valorAlvo:
+          $ref: '#/components/schemas/Positivo'
+        dataAlvo:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+      required:
+      - version
+      minProperties: 2
+      description: Enviar a versão lida e somente os campos alterados. Use null para limpar campos anuláveis.
+    Projecao:
+      type: object
+      additionalProperties: false
+      properties:
+        objetivoPublicId:
+          $ref: '#/components/schemas/Identificador'
+        cenarioPublicId:
+          $ref: '#/components/schemas/Identificador'
+        saldoAtual:
+          $ref: '#/components/schemas/NaoNegativo'
+        saldoProjetado:
+          $ref: '#/components/schemas/NaoNegativo'
+        faltaInvestir:
+          $ref: '#/components/schemas/NaoNegativo'
+        progressoPercentual:
+          type: number
+          minimum: 0
+        mesesRestantes:
+          anyOf:
+          - type: integer
+            minimum: 0
+          - type: 'null'
+        aporteMensal:
+          anyOf:
+          - $ref: '#/components/schemas/NaoNegativo'
+          - type: 'null'
+        adicionalMensal:
+          anyOf:
+          - $ref: '#/components/schemas/NaoNegativo'
+          - type: 'null'
+        situacao:
+          type: string
+          enum:
+          - SEM_PRAZO
+          - EM_ANDAMENTO
+          - VENCIDO
+          - CONCLUIDO
+      required:
+      - objetivoPublicId
+      - cenarioPublicId
+      - saldoAtual
+      - saldoProjetado
+      - faltaInvestir
+      - progressoPercentual
+      - mesesRestantes
+      - aporteMensal
+      - adicionalMensal
+      - situacao
+      description: Sem prazo ou com prazo vencido, omitir o cálculo mensal usando null. Considerar o mês corrente
+        e o mês final. Descontar os aportes programados no cálculo adicional.
+    CriarRecorrencia:
+      type: object
+      additionalProperties: false
+      properties:
+        natureza:
+          type: string
+          enum:
+          - ENTRADA
+          - DESPESA
+        descricao:
+          type: string
+          minLength: 1
+        meio:
+          anyOf:
+          - type: string
+            enum:
+            - CREDITO
+            - PIX
+            - DEBITO
+            - OUTRO
+          - type: 'null'
+        categoriaPublicId:
+          anyOf:
+          - $ref: '#/components/schemas/Identificador'
+          - type: 'null'
+        cartaoPublicId:
+          anyOf:
+          - $ref: '#/components/schemas/Identificador'
+          - type: 'null'
+        valorPrevisto:
+          $ref: '#/components/schemas/Positivo'
+        frequencia:
+          type: string
+          enum:
+          - MENSAL
+        diaVencimento:
+          type: integer
+          minimum: 1
+          maximum: 31
+        inicio:
+          $ref: '#/components/schemas/Competencia'
+        fim:
+          anyOf:
+          - $ref: '#/components/schemas/Competencia'
+          - type: 'null'
+        ativa:
+          type: boolean
+      required:
+      - natureza
+      - descricao
+      - valorPrevisto
+      - diaVencimento
+      - inicio
+      description: Entrada sem categoria, meio ou cartão. Despesa exige categoria e meio. Cartão obrigatório apenas
+        para crédito. Frequência mensal e ativa por padrão.
+    Recorrencia:
+      type: object
+      additionalProperties: false
+      properties:
+        publicId:
+          $ref: '#/components/schemas/Identificador'
+        cenarioPublicId:
+          $ref: '#/components/schemas/Identificador'
+        natureza:
+          type: string
+          enum:
+          - ENTRADA
+          - DESPESA
+        descricao:
+          type: string
+          minLength: 1
+        meio:
+          anyOf:
+          - type: string
+            enum:
+            - CREDITO
+            - PIX
+            - DEBITO
+            - OUTRO
+          - type: 'null'
+        categoriaPublicId:
+          anyOf:
+          - $ref: '#/components/schemas/Identificador'
+          - type: 'null'
+        cartaoPublicId:
+          anyOf:
+          - $ref: '#/components/schemas/Identificador'
+          - type: 'null'
+        valorPrevisto:
+          $ref: '#/components/schemas/Positivo'
+        frequencia:
+          type: string
+          enum:
+          - MENSAL
+        diaVencimento:
+          type: integer
+          minimum: 1
+          maximum: 31
+        inicio:
+          $ref: '#/components/schemas/Competencia'
+        fim:
+          anyOf:
+          - $ref: '#/components/schemas/Competencia'
+          - type: 'null'
+        ativa:
+          type: boolean
+        version:
+          type: integer
+          minimum: 0
+      required:
+      - publicId
+      - cenarioPublicId
+      - natureza
+      - descricao
+      - valorPrevisto
+      - diaVencimento
+      - inicio
+      - version
+      - ativa
+      - frequencia
+    EditarRecorrencia:
+      type: object
+      additionalProperties: false
+      properties:
+        version:
+          type: integer
+          minimum: 0
+        descricao:
+          type: string
+          minLength: 1
+        meio:
+          anyOf:
+          - type: string
+            enum:
+            - CREDITO
+            - PIX
+            - DEBITO
+            - OUTRO
+          - type: 'null'
+        categoriaPublicId:
+          anyOf:
+          - $ref: '#/components/schemas/Identificador'
+          - type: 'null'
+        cartaoPublicId:
+          anyOf:
+          - $ref: '#/components/schemas/Identificador'
+          - type: 'null'
+        valorPrevisto:
+          $ref: '#/components/schemas/Positivo'
+        diaVencimento:
+          type: integer
+          minimum: 1
+          maximum: 31
+        fim:
+          anyOf:
+          - $ref: '#/components/schemas/Competencia'
+          - type: 'null'
+        ativa:
+          type: boolean
+      required:
+      - version
+      minProperties: 2
+      description: Enviar a versão lida e somente os campos alterados. Use null para limpar campos anuláveis.
+    CriarCiclo:
+      type: object
+      additionalProperties: false
+      properties:
+        competencia:
+          $ref: '#/components/schemas/Competencia'
+        inicio:
+          type: string
+          format: date
+        virada:
+          type: string
+          format: date
+        cotaTotal:
+          $ref: '#/components/schemas/NaoNegativo'
+      required:
+      - competencia
+      - inicio
+      - virada
+      - cotaTotal
+    Ciclo:
+      type: object
+      additionalProperties: false
+      properties:
+        cenarioPublicId:
+          $ref: '#/components/schemas/Identificador'
+        competencia:
+          $ref: '#/components/schemas/Competencia'
+        inicio:
+          type: string
+          format: date
+        virada:
+          type: string
+          format: date
+        cotaTotal:
+          $ref: '#/components/schemas/NaoNegativo'
+        estado:
+          type: string
+          enum:
+          - PLANEJADO
+          - ABERTO
+          - FECHADO
+        version:
+          type: integer
+          minimum: 0
+      required:
+      - cenarioPublicId
+      - competencia
+      - inicio
+      - virada
+      - cotaTotal
+      - estado
+      - version
+    EditarCiclo:
+      type: object
+      additionalProperties: false
+      properties:
+        version:
+          type: integer
+          minimum: 0
+        inicio:
+          type: string
+          format: date
+        virada:
+          type: string
+          format: date
+        cotaTotal:
+          $ref: '#/components/schemas/NaoNegativo'
+      required:
+      - version
+      minProperties: 2
+      description: Enviar a versão lida e somente os campos alterados. Use null para limpar campos anuláveis.
+    Transicao:
+      type: object
+      additionalProperties: false
+      properties:
+        motivo:
+          type: string
+          minLength: 1
+        version:
+          type: integer
+          minimum: 0
+      required:
+      - motivo
+      - version
+    Janela:
+      type: object
+      additionalProperties: false
+      properties:
+        inicio:
+          type: string
+          format: date
+        fimExclusivo:
+          type: string
+          format: date
+        version:
+          type: integer
+          minimum: 0
+      required:
+      - inicio
+      - fimExclusivo
+      - version
+    DefinirJanela:
+      type: object
+      additionalProperties: false
+      properties:
+        inicio:
+          type: string
+          format: date
+        fimExclusivo:
+          type: string
+          format: date
+        version:
+          type: integer
+          minimum: 0
+      required:
+      - inicio
+      - fimExclusivo
+      description: Informar version para substituir uma janela existente. O fim pertence à janela seguinte.
+    Resumo:
+      type: object
+      additionalProperties: false
+      properties:
+        cenarioPublicId:
+          $ref: '#/components/schemas/Identificador'
+        competencia:
+          $ref: '#/components/schemas/Competencia'
+        recursos:
+          $ref: '#/components/schemas/Dinheiro'
+        despesas:
+          $ref: '#/components/schemas/NaoNegativo'
+        reservaSemanal:
+          $ref: '#/components/schemas/NaoNegativo'
+        provisoesRestantes:
+          $ref: '#/components/schemas/NaoNegativo'
+        saldoAntesDeInvestir:
+          $ref: '#/components/schemas/Dinheiro'
+        aportes:
+          $ref: '#/components/schemas/NaoNegativo'
+        saldoLivre:
+          $ref: '#/components/schemas/Dinheiro'
+      required:
+      - cenarioPublicId
+      - competencia
+      - recursos
+      - despesas
+      - reservaSemanal
+      - provisoesRestantes
+      - saldoAntesDeInvestir
+      - aportes
+      - saldoLivre
+      example:
+        cenarioPublicId: 550e8400-e29b-41d4-a716-446655440000
+        competencia: 2027-01
+        recursos: '5000.00'
+        despesas: '3700.00'
+        reservaSemanal: '500.00'
+        provisoesRestantes: '0.00'
+        saldoAntesDeInvestir: '800.00'
+        aportes: '600.00'
+        saldoLivre: '200.00'
+    Semana:
+      type: object
+      additionalProperties: false
+      properties:
+        inicio:
+          type: string
+          format: date
+        fimExclusivo:
+          type: string
+          format: date
+        cota:
+          $ref: '#/components/schemas/NaoNegativo'
+        gasto:
+          $ref: '#/components/schemas/NaoNegativo'
+        disponivel:
+          $ref: '#/components/schemas/Dinheiro'
+      required:
+      - inicio
+      - fimExclusivo
+      - cota
+      - gasto
+      - disponivel
+    Fatura:
+      type: object
+      additionalProperties: false
+      properties:
+        cartaoPublicId:
+          $ref: '#/components/schemas/Identificador'
+        inicio:
+          type: string
+          format: date
+        fimExclusivo:
+          type: string
+          format: date
+        base:
+          $ref: '#/components/schemas/NaoNegativo'
+        novasCompras:
+          $ref: '#/components/schemas/NaoNegativo'
+        total:
+          $ref: '#/components/schemas/NaoNegativo'
+      required:
+      - cartaoPublicId
+      - inicio
+      - fimExclusivo
+      - base
+      - novasCompras
+      - total
+    CriarProvisao:
+      type: object
+      additionalProperties: false
+      properties:
+        descricao:
+          type: string
+          minLength: 1
+        valor:
+          $ref: '#/components/schemas/Positivo'
+      required:
+      - descricao
+      - valor
+    Provisao:
+      type: object
+      additionalProperties: false
+      properties:
+        publicId:
+          $ref: '#/components/schemas/Identificador'
+        cenarioPublicId:
+          $ref: '#/components/schemas/Identificador'
+        competencia:
+          $ref: '#/components/schemas/Competencia'
+        descricao:
+          type: string
+          minLength: 1
+        valor:
+          $ref: '#/components/schemas/Positivo'
+        estado:
+          type: string
+          enum:
+          - ATIVO
+          - CANCELADO
+        version:
+          type: integer
+          minimum: 0
+      required:
+      - publicId
+      - cenarioPublicId
+      - competencia
+      - descricao
+      - valor
+      - estado
+      - version
+    EditarProvisao:
+      type: object
+      additionalProperties: false
+      properties:
+        version:
+          type: integer
+          minimum: 0
+        descricao:
+          type: string
+          minLength: 1
+        valor:
+          $ref: '#/components/schemas/Positivo'
+      required:
+      - version
+      minProperties: 2
+      description: Enviar a versão lida e somente os campos alterados. Use null para limpar campos anuláveis.
+    CriarParcelamento:
+      type: object
+      additionalProperties: false
+      properties:
+        descricao:
+          type: string
+          minLength: 1
+        cartaoPublicId:
+          $ref: '#/components/schemas/Identificador'
+        quantidade:
+          type: integer
+          minimum: 1
+        valorTotal:
+          $ref: '#/components/schemas/Positivo'
+      required:
+      - descricao
+      - cartaoPublicId
+      - quantidade
+      - valorTotal
+    Parcelamento:
+      type: object
+      additionalProperties: false
+      properties:
+        publicId:
+          $ref: '#/components/schemas/Identificador'
+        cenarioPublicId:
+          $ref: '#/components/schemas/Identificador'
+        competencia:
+          $ref: '#/components/schemas/Competencia'
+        descricao:
+          type: string
+          minLength: 1
+        cartaoPublicId:
+          $ref: '#/components/schemas/Identificador'
+        quantidade:
+          type: integer
+          minimum: 1
+        valorTotal:
+          $ref: '#/components/schemas/Positivo'
+        estado:
+          type: string
+          enum:
+          - ATIVO
+          - CANCELADO
+        primeiraCompetencia:
+          $ref: '#/components/schemas/Competencia'
+        primeiraParcelaIncluida:
+          type: integer
+          minimum: 1
+        version:
+          type: integer
+          minimum: 0
+      required:
+      - publicId
+      - cenarioPublicId
+      - competencia
+      - descricao
+      - cartaoPublicId
+      - quantidade
+      - valorTotal
+      - estado
+      - primeiraCompetencia
+      - primeiraParcelaIncluida
+      - version
+    EditarParcelamento:
+      type: object
+      additionalProperties: false
+      properties:
+        version:
+          type: integer
+          minimum: 0
+        descricao:
+          type: string
+          minLength: 1
+        valorTotal:
+          $ref: '#/components/schemas/Positivo'
+      required:
+      - version
+      minProperties: 2
+      description: Enviar a versão lida e somente os campos alterados. Use null para limpar campos anuláveis.
+    CriarTransferencia:
+      type: object
+      additionalProperties: false
+      properties:
+        competenciaDestino:
+          $ref: '#/components/schemas/Competencia'
+        valor:
+          $ref: '#/components/schemas/Positivo'
+      required:
+      - competenciaDestino
+      - valor
+    Transferencia:
+      type: object
+      additionalProperties: false
+      properties:
+        publicId:
+          $ref: '#/components/schemas/Identificador'
+        cenarioPublicId:
+          $ref: '#/components/schemas/Identificador'
+        competencia:
+          $ref: '#/components/schemas/Competencia'
+        competenciaDestino:
+          $ref: '#/components/schemas/Competencia'
+        valor:
+          $ref: '#/components/schemas/Positivo'
+        estado:
+          type: string
+          enum:
+          - ATIVO
+          - CANCELADO
+        version:
+          type: integer
+          minimum: 0
+      required:
+      - publicId
+      - cenarioPublicId
+      - competencia
+      - competenciaDestino
+      - valor
+      - estado
+      - version
+    CriarAporte:
+      type: object
+      additionalProperties: false
+      properties:
+        objetivoPublicId:
+          $ref: '#/components/schemas/Identificador'
+        valor:
+          $ref: '#/components/schemas/Positivo'
+        previstoPara:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+      required:
+      - objetivoPublicId
+      - valor
+      example:
+        objetivoPublicId: 550e8400-e29b-41d4-a716-446655440000
+        valor: '600.00'
+        previstoPara: '2027-01-10'
+    Aporte:
+      type: object
+      additionalProperties: false
+      properties:
+        publicId:
+          $ref: '#/components/schemas/Identificador'
+        cenarioPublicId:
+          $ref: '#/components/schemas/Identificador'
+        competencia:
+          $ref: '#/components/schemas/Competencia'
+        objetivoPublicId:
+          $ref: '#/components/schemas/Identificador'
+        valor:
+          $ref: '#/components/schemas/Positivo'
+        previstoPara:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+        estado:
+          type: string
+          enum:
+          - PLANEJADO
+          - CONFIRMADO
+          - CANCELADO
+        confirmadoEm:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+        version:
+          type: integer
+          minimum: 0
+      required:
+      - publicId
+      - cenarioPublicId
+      - competencia
+      - objetivoPublicId
+      - valor
+      - estado
+      - confirmadoEm
+      - version
+    ConfirmarAporte:
+      type: object
+      additionalProperties: false
+      properties:
+        confirmadoEm:
+          type: string
+          format: date
+        version:
+          type: integer
+          minimum: 0
+      required:
+      - confirmadoEm
+      - version
+    Cancelar:
+      type: object
+      additionalProperties: false
+      properties:
+        version:
+          type: integer
+          minimum: 0
+      required:
+      - version
+    Realizar:
+      type: object
+      additionalProperties: false
+      properties:
+        valorRealizado:
+          $ref: '#/components/schemas/Positivo'
+        dataRealizacao:
+          type: string
+          format: date
+        version:
+          type: integer
+          minimum: 0
+      required:
+      - valorRealizado
+      - dataRealizacao
+      - version
+    EditarEntrada:
+      type: object
+      additionalProperties: false
+      properties:
+        version:
+          type: integer
+          minimum: 0
+        descricao:
+          type: string
+          minLength: 1
+        valorPrevisto:
+          $ref: '#/components/schemas/Positivo'
+        dataVencimento:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+      required:
+      - version
+      minProperties: 2
+      description: Enviar a versão lida e somente os campos alterados. Use null para limpar campos anuláveis.
+    CriarEntrada:
+      type: object
+      additionalProperties: false
+      properties:
+        descricao:
+          type: string
+          minLength: 1
+        valorPrevisto:
+          anyOf:
+          - $ref: '#/components/schemas/Positivo'
+          - type: 'null'
+        dataVencimento:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+        valorRealizado:
+          anyOf:
+          - $ref: '#/components/schemas/Positivo'
+          - type: 'null'
+        dataRealizacao:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+      required:
+      - descricao
+      oneOf:
+      - required:
+        - valorPrevisto
+        not:
+          anyOf:
+          - required:
+            - valorRealizado
+          - required:
+            - dataRealizacao
+      - required:
+        - valorRealizado
+        - dataRealizacao
+      description: Enviar valorPrevisto para planejar. Para realização imediata, enviar valorRealizado e dataRealizacao
+        juntos.
+    Entrada:
+      type: object
+      additionalProperties: false
+      properties:
+        publicId:
+          $ref: '#/components/schemas/Identificador'
+        cenarioPublicId:
+          $ref: '#/components/schemas/Identificador'
+        competencia:
+          $ref: '#/components/schemas/Competencia'
+        descricao:
+          type: string
+          minLength: 1
+        valorPrevisto:
+          anyOf:
+          - $ref: '#/components/schemas/Positivo'
+          - type: 'null'
+        dataVencimento:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+        valorRealizado:
+          anyOf:
+          - $ref: '#/components/schemas/Positivo'
+          - type: 'null'
+        dataRealizacao:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+        estado:
+          type: string
+          enum:
+          - PREVISTO
+          - REALIZADO
+          - CANCELADO
+        recorrenciaPublicId:
+          anyOf:
+          - $ref: '#/components/schemas/Identificador'
+          - type: 'null'
+        version:
+          type: integer
+          minimum: 0
+      required:
+      - publicId
+      - cenarioPublicId
+      - competencia
+      - descricao
+      - valorPrevisto
+      - dataVencimento
+      - valorRealizado
+      - dataRealizacao
+      - estado
+      - recorrenciaPublicId
+      - version
+    EditarDespesa:
+      type: object
+      additionalProperties: false
+      properties:
+        version:
+          type: integer
+          minimum: 0
+        descricao:
+          type: string
+          minLength: 1
+        valorPrevisto:
+          $ref: '#/components/schemas/Positivo'
+        dataVencimento:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+        categoriaPublicId:
+          $ref: '#/components/schemas/Identificador'
+        cartaoPublicId:
+          anyOf:
+          - $ref: '#/components/schemas/Identificador'
+          - type: 'null'
+        meio:
+          type: string
+          enum:
+          - CREDITO
+          - PIX
+          - DEBITO
+          - OUTRO
+        dataCompra:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+        motivoAjuste:
+          anyOf:
+          - type: string
+            minLength: 1
+          - type: 'null'
+        semanal:
+          type: boolean
+        provisaoPublicId:
+          anyOf:
+          - $ref: '#/components/schemas/Identificador'
+          - type: 'null'
+      required:
+      - version
+      minProperties: 2
+      description: Enviar a versão lida e somente os campos alterados. Use null para limpar campos anuláveis.
+    CriarDespesa:
+      type: object
+      additionalProperties: false
+      properties:
+        descricao:
+          type: string
+          minLength: 1
+        valorPrevisto:
+          anyOf:
+          - $ref: '#/components/schemas/Positivo'
+          - type: 'null'
+        dataVencimento:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+        categoriaPublicId:
+          $ref: '#/components/schemas/Identificador'
+        cartaoPublicId:
+          anyOf:
+          - $ref: '#/components/schemas/Identificador'
+          - type: 'null'
+        meio:
+          type: string
+          enum:
+          - CREDITO
+          - PIX
+          - DEBITO
+          - OUTRO
+        origem:
+          type: string
+          enum:
+          - BASE
+          - NOVA
+        dataCompra:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+        motivoAjuste:
+          anyOf:
+          - type: string
+            minLength: 1
+          - type: 'null'
+        semanal:
+          type: boolean
+        provisaoPublicId:
+          anyOf:
+          - $ref: '#/components/schemas/Identificador'
+          - type: 'null'
+        valorRealizado:
+          anyOf:
+          - $ref: '#/components/schemas/Positivo'
+          - type: 'null'
+        dataRealizacao:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+      required:
+      - descricao
+      - categoriaPublicId
+      - meio
+      - origem
+      oneOf:
+      - required:
+        - valorPrevisto
+        not:
+          anyOf:
+          - required:
+            - valorRealizado
+          - required:
+            - dataRealizacao
+      - required:
+        - valorRealizado
+        - dataRealizacao
+      description: Enviar valorPrevisto para planejar. Para realização imediata, enviar valorRealizado e dataRealizacao
+        juntos. Crédito exige cartão. Compra nova ou semanal exige data. Não combinar semanal com provisão.
+      allOf:
+      - if:
+          properties:
+            meio:
+              type: string
+              enum:
+              - CREDITO
+        then:
+          required:
+          - cartaoPublicId
+          properties:
+            cartaoPublicId:
+              $ref: '#/components/schemas/Identificador'
+        else:
+          properties:
+            cartaoPublicId:
+              type: 'null'
+      - if:
+          properties:
+            origem:
+              type: string
+              enum:
+              - NOVA
+        then:
+          required:
+          - dataCompra
+          properties:
+            dataCompra:
+              type: string
+              format: date
+      - if:
+          required:
+          - semanal
+          properties:
+            semanal:
+              const: true
+        then:
+          required:
+          - dataCompra
+          properties:
+            dataCompra:
+              type: string
+              format: date
+            provisaoPublicId:
+              type: 'null'
+      example:
+        descricao: Mercado
+        valorRealizado: '85.50'
+        dataRealizacao: '2027-01-05'
+        categoriaPublicId: 550e8400-e29b-41d4-a716-446655440000
+        meio: PIX
+        origem: NOVA
+        dataCompra: '2027-01-05'
+        semanal: true
+    Despesa:
+      type: object
+      additionalProperties: false
+      properties:
+        publicId:
+          $ref: '#/components/schemas/Identificador'
+        cenarioPublicId:
+          $ref: '#/components/schemas/Identificador'
+        competencia:
+          $ref: '#/components/schemas/Competencia'
+        descricao:
+          type: string
+          minLength: 1
+        valorPrevisto:
+          anyOf:
+          - $ref: '#/components/schemas/Positivo'
+          - type: 'null'
+        dataVencimento:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+        categoriaPublicId:
+          $ref: '#/components/schemas/Identificador'
+        cartaoPublicId:
+          anyOf:
+          - $ref: '#/components/schemas/Identificador'
+          - type: 'null'
+        meio:
+          type: string
+          enum:
+          - CREDITO
+          - PIX
+          - DEBITO
+          - OUTRO
+        origem:
+          type: string
+          enum:
+          - BASE
+          - NOVA
+          - PARCELA
+        dataCompra:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+        motivoAjuste:
+          anyOf:
+          - type: string
+            minLength: 1
+          - type: 'null'
+        semanal:
+          type: boolean
+        provisaoPublicId:
+          anyOf:
+          - $ref: '#/components/schemas/Identificador'
+          - type: 'null'
+        valorRealizado:
+          anyOf:
+          - $ref: '#/components/schemas/Positivo'
+          - type: 'null'
+        dataRealizacao:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+        estado:
+          type: string
+          enum:
+          - PREVISTO
+          - REALIZADO
+          - CANCELADO
+        recorrenciaPublicId:
+          anyOf:
+          - $ref: '#/components/schemas/Identificador'
+          - type: 'null'
+        parcelamentoPublicId:
+          anyOf:
+          - $ref: '#/components/schemas/Identificador'
+          - type: 'null'
+        numeroParcela:
+          anyOf:
+          - type: integer
+            minimum: 1
+          - type: 'null'
+        version:
+          type: integer
+          minimum: 0
+      required:
+      - publicId
+      - cenarioPublicId
+      - competencia
+      - descricao
+      - valorPrevisto
+      - dataVencimento
+      - categoriaPublicId
+      - cartaoPublicId
+      - meio
+      - origem
+      - dataCompra
+      - motivoAjuste
+      - semanal
+      - provisaoPublicId
+      - valorRealizado
+      - dataRealizacao
+      - estado
+      - recorrenciaPublicId
+      - parcelamentoPublicId
+      - numeroParcela
+      - version

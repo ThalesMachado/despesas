@@ -1,0 +1,1 @@
+CREATE TABLE marcador (id INTEGER PRIMARY KEY);
