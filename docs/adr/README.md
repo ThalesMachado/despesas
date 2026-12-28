@@ -1,6 +1,6 @@
 # Registros de decisões de arquitetura (ADRs)
 
-Decisões aceitas para implementação. O código ainda será desenvolvido.
+As migrations implementam parte destas decisões. Os endpoints permanecem planejados.
 
 - [0001 — Autenticação do frontend com JWT](0001-autenticacao-jwt.md)
 - [0002 — Identificadores públicos e competência YYYY-MM](0002-identificadores-publicos.md)
@@ -14,6 +14,7 @@ Decisões aceitas para implementação. O código ainda será desenvolvido.
 - [0010 — Identidade, credencial e preferências](0010-conta.md)
 - [0011 — Idioma, moeda e preferências de apresentação](0011-localizacao.md)
 - [0012 — Histórico de logins por conta](0012-historico-login.md)
+- [0013 — Integridade transacional do orçamento](0013-integridade-orcamento.md)
 
 Crie um ADR quando uma escolha técnica tiver consequências duradouras ou for difícil de reverter. Registre o motivo enquanto as alternativas ainda estiverem claras.
 

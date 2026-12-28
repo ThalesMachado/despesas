@@ -29,7 +29,12 @@ class ObjetivosMigrationTests @Autowired constructor(private val jdbc: JdbcTempl
             OVERRIDING SYSTEM VALUE VALUES (-1, -1, 'Viagem', 5000, 1200), (-2, -2, 'Viagem', 5000, 0)
             """.trimIndent(),
         )
-        jdbc.update("UPDATE ciclo SET estado = 'ABERTO' WHERE id IN (-1, -2, -4)")
+        jdbc.update(
+            """
+            INSERT INTO evento_ciclo (usuario_id, ciclo_id, estado_anterior, estado_novo, motivo)
+            SELECT usuario_id, id, 'PLANEJADO', 'ABERTO', 'Teste' FROM ciclo WHERE id IN (-1, -2, -4)
+            """.trimIndent(),
+        )
     }
 
     private fun planejar(ciclo: Int = -1, valor: Int = 600, objetivo: Int = -1) = jdbc.queryForObject(
@@ -87,7 +92,12 @@ class ObjetivosMigrationTests @Autowired constructor(private val jdbc: JdbcTempl
 
     @Test
     fun `nao aceita reserva em ciclo fechado`() {
-        jdbc.update("UPDATE ciclo SET estado = 'FECHADO' WHERE id = -1")
+        jdbc.update(
+            """
+            INSERT INTO evento_ciclo (usuario_id, ciclo_id, estado_anterior, estado_novo, motivo)
+            SELECT usuario_id, id, 'ABERTO', 'FECHADO', 'Teste' FROM ciclo WHERE id = -1
+            """.trimIndent(),
+        )
         rejeita { planejar() }
     }
 

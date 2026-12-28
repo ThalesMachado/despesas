@@ -31,3 +31,7 @@ Expor leitura paginada em GET /api/v1/me/logins somente para a conta autenticada
 ## Referências
 
 [MDN sobre proxies confiáveis](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Forwarded-For) · [User-Agent](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/User-Agent) · [Tipos de rede do PostgreSQL](https://www.postgresql.org/docs/current/datatype-net-types.html)
+
+## Retenção proposta para a implantação
+
+Revisar os prazos antes de ativar o expurgo. Como ponto de partida, manter 90 dias de histórico de acesso e 24 horas de respostas de idempotência após a conclusão. São parâmetros operacionais sugeridos, sem exclusão automática nas migrations. Executar a limpeza diária por lotes, sem remover operações em andamento. Após o vencimento, conferir o resultado antes de reenviar um comando financeiro. O histórico de transições e os lançamentos financeiros ficam fora dessa limpeza.

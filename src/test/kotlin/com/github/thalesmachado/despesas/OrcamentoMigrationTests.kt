@@ -82,6 +82,7 @@ class OrcamentoMigrationTests @Autowired constructor(private val jdbc: JdbcTempl
 
     @Test
     fun `realizacao preserva a previsao sem somar os dois valores`() {
+        jdbc.update("INSERT INTO evento_ciclo (usuario_id, ciclo_id, estado_anterior, estado_novo, motivo) VALUES (-1,-1,'PLANEJADO','ABERTO','Teste')")
         jdbc.update(conta())
         jdbc.update("UPDATE despesa SET estado = 'REALIZADO', valor_realizado = 310, data_realizacao = '2027-01-10'")
         assertThat(jdbc.queryForObject(
@@ -123,9 +124,32 @@ class OrcamentoMigrationTests @Autowired constructor(private val jdbc: JdbcTempl
     }
 
     @Test
+    fun `parcela realizada nao pode ter seu valor reescrito`() {
+        jdbc.update("INSERT INTO evento_ciclo (usuario_id, ciclo_id, estado_anterior, estado_novo, motivo) VALUES (-1,-1,'PLANEJADO','ABERTO','Teste')")
+        jdbc.update(parcela())
+        jdbc.update("UPDATE despesa SET estado = 'REALIZADO', valor_realizado = 33.34, data_realizacao = current_date")
+        rejeita("23514", "UPDATE despesa SET valor_realizado = 999")
+    }
+
+    @Test
     fun `uma parcela por ciclo`() {
         jdbc.update(parcela())
         rejeita("23505", parcela(numero = 2, ciclo = -1))
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = [
+        "UPDATE despesa SET numero_parcela = 99 WHERE numero_parcela = 1",
+        "UPDATE despesa SET valor_previsto = 33.32 WHERE numero_parcela = 2",
+        "UPDATE parcelamento SET primeira_competencia = '2027-02-01'",
+        "DELETE FROM despesa WHERE numero_parcela = 3",
+    ])
+    fun `valida cronograma completo ao concluir transacao`(mudanca: String) {
+        jdbc.update(parcela())
+        jdbc.update(parcela(2, valor = "33.33"))
+        jdbc.update(parcela(3, valor = "33.33"))
+        jdbc.update(mudanca)
+        rejeita("23514", "SET CONSTRAINTS ALL IMMEDIATE")
     }
 
     @Test
@@ -134,6 +158,7 @@ class OrcamentoMigrationTests @Autowired constructor(private val jdbc: JdbcTempl
         for (numero in 2..3) {
             jdbc.update(parcela(numero, valor = "33.33"))
         }
+        jdbc.execute("SET CONSTRAINTS ALL IMMEDIATE")
         assertThat(jdbc.queryForObject(
             "SELECT sum(valor_previsto) FROM despesa WHERE parcelamento_id = -1", BigDecimal::class.java,
         )).isEqualByComparingTo("100")
@@ -142,6 +167,7 @@ class OrcamentoMigrationTests @Autowired constructor(private val jdbc: JdbcTempl
 
     @Test
     fun `compra imprevista pode ser realizada sem previsao`() {
+        jdbc.update("INSERT INTO evento_ciclo (usuario_id, ciclo_id, estado_anterior, estado_novo, motivo) VALUES (-1,-1,'PLANEJADO','ABERTO','Teste')")
         jdbc.update(
             """
             INSERT INTO despesa (usuario_id, cenario_id, ciclo_id, descricao, categoria_id,

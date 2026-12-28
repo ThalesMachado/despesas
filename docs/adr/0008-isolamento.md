@@ -17,3 +17,7 @@ Resolver o titular a partir do JWT e filtrar toda operação. Reforçar no banco
 ## Consequências
 
 Aceitar a redundância controlada de chaves internas para impedir referências cruzadas. Testar duas contas e dois cenários por conta, incluindo gravação direta inválida no PostgreSQL e acesso HTTP retornando 404.
+
+## Aplicação no [ADR 0013](0013-integridade-orcamento.md)
+
+O bloqueio de ciclos no banco complementa a validação do titular. Usar controle otimista na camada de persistência e recarregar o ciclo após evento.

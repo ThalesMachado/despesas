@@ -86,7 +86,7 @@ class ContasMigrationTests @Autowired constructor(
         val id = usuario()
         simular(id, principal(id))
         val externa = principal(usuario())
-        rejeita("23503") {
+        rejeita("23514") {
             jdbc.update("UPDATE cenario SET origem_id = ? WHERE usuario_id = ? AND tipo = 'SIMULACAO'", externa, id)
         }
     }

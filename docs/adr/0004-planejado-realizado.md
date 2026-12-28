@@ -17,3 +17,7 @@ Entradas e despesas têm valor_previsto, valor_realizado, data_vencimento, data_
 ## Consequências
 
 O orçamento soma um valor efetivo por item. O relatório realizado considera só REALIZADO. Cancelar apenas previsões. Pagamentos parciais ficam fora da primeira versão. Testar uma conta prevista em R$ 250 e paga por R$ 310. O orçamento considera R$ 310 e a diferença é R$ 60.
+
+## Aplicação no [ADR 0013](0013-integridade-orcamento.md)
+
+O contrato de criação rejeita valores financeiros explicitamente nulos. V15 só aceita realização no principal aberto.
