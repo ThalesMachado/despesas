@@ -50,7 +50,9 @@ A fotografia exige um objeto JSON com o campo numérico inteiro positivo `versao
 | V5__ciclos.sql | ciclo → cenario, evento_ciclo → ciclo e usuario | Competência no dia 1, única por cenário, início anterior à virada e evento do mesmo titular |
 | V6__janelas_cartao.sql | janela_cartao → ciclo e cartao | PK por ciclo e cartão, limites válidos e bloqueio de vínculo entre titulares |
 
-Criar nos pais as chaves únicas compostas que serão referenciadas pelas próximas etapas. Testar janeiro de 2027 em dois cenários da mesma conta. No serviço, testar virada exclusiva, fevereiro curto e gravações concorrentes de janelas. Registrar transição e evento juntos.
+V3 a V6 incluem as chaves compostas usadas nas próximas etapas. V5 impede trocar o titular, o cenário ou a competência de um ciclo e impede editar ou excluir eventos. V6 usa a extensão PostgreSQL `btree_gist` para excluir sobreposições por cenário e cartão. O intervalo inclui o início e exclui o fim. A extensão deve estar disponível no servidor e a conta de migração deve poder instalá-la ou encontrá-la instalada no schema public.
+
+Os testes cobrem atualização de V2 para V6, reexecução, isolamento, transições permitidas, imutabilidade e virada entre janelas consecutivas. Na camada de serviço, ainda será preciso gerar as datas para meses curtos, garantir continuidade das janelas e registrar mudança de estado e evento na mesma transação.
 
 ## Etapa 3 — Orçamento e movimentações
 

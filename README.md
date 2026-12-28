@@ -22,7 +22,9 @@ mvn spring-boot:run
 
 The application listens on port 8080. Flyway runs versioned SQL from
 `src/main/resources/db/migration` before Hibernate validates the schema.
-Use an empty development database on first startup. Automatic baselining
+Use an empty development database on first startup. Migration V6 uses
+PostgreSQL’s btree_gist extension. Allow the migration role to create it
+or have it installed in the public schema before running Flyway. Automatic baselining
 is disabled. PostgreSQL connections and Hibernate use UTC.
 
 ## Integration tests
@@ -43,7 +45,7 @@ account constraints and cross-account scenario references.
 
 ## Documentation
 
-The architecture decisions describe the planned API. Flyway is configured. V1 and V2 cover accounts and scenarios. API endpoints are still pending.
+The architecture decisions describe the planned API. Flyway is configured. V1–V6 cover accounts, scenarios, categories, cards and monthly cycles. API endpoints are still pending.
 
 - [Modelo de dados](docs/banco-de-dados.md)
 - [Plano do projeto](docs/plano.md)
